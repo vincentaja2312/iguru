@@ -159,7 +159,7 @@ async function updateAccountUI(user){
  const nav=document.querySelector('.navright');if(!user){nav.innerHTML='<a class="login" href="#masuk" data-action="login">Masuk</a><a class="btn btn-small" href="#daftar" data-action="register">Daftar gratis</a>';bindAuthLinks();return}
  let profile=null;try{const {data}=await supabase.from('profiles').select('full_name,account_type').eq('id',user.id).single();profile=data}catch(e){}
  const display=(profile?.full_name||user.email||'Akun').split(' ')[0];const roleLabel={student:'Siswa',parent:'Orang tua',tutor:'Pengajar'}[profile?.account_type]||'Akun';
- nav.innerHTML='<div class="account-chip"><span>Halo, '+escapeHtml(display)+'</span><button id="signOutBtn" type="button">Keluar</button></div>';
+ nav.innerHTML='<div class="account-chip"><span>Halo, '+escapeHtml(display)+'</span><a class="btn btn-small" href="/dashboard.html">Dashboard</a><button id="signOutBtn" type="button">Keluar</button></div>';
  document.getElementById('signOutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){notify(error.message);return}updateAccountUI(null);notify('Kamu sudah keluar dari akun.')});
 }
 function bindAuthLinks(){document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();showAuth(el.dataset.action==='login'?'login':'register',el.dataset.action==='register-tutor'?'tutor':'student')}))}
