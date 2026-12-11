@@ -26,6 +26,24 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#102b52;color:#fff;padding:13px 18px;border-radius:12px;font-size:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:850px){.navlinks{display:none}.hero-grid{grid-template-columns:1fr;gap:18px}.hero{padding:55px 0}.hero-art{min-height:350px}.search-panel{grid-template-columns:1fr 1fr}.search-panel .btn{width:100%}.tutor-grid{grid-template-columns:repeat(2,1fr)}.how-grid{grid-template-columns:repeat(2,1fr)}.subject-area{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.container{width:calc(100% - 30px)}.top{height:65px}.logo{font-size:22px}.navright{gap:4px}.login{padding:9px 6px}.navright .btn{font-size:11px;padding:10px 12px}.hero{padding:46px 0 42px}.hero h1{letter-spacing:-1.7px}.hero-copy{font-size:14px}.hero-art{min-height:315px}.art-panel{padding:18px}.float-top{left:-3px;top:0}.float-bottom{right:-2px;bottom:0}.search-wrap{margin-top:-8px}.search-panel{grid-template-columns:1fr;padding:15px}.search-panel .btn{height:44px}section{padding:60px 0}.benefits{grid-template-columns:1fr}.section-row{display:block}.section-row>.btn{margin-top:17px}.tutor-grid{grid-template-columns:1fr}.tutor-desc{min-height:0}.subject-area{grid-template-columns:repeat(2,1fr)}.how-grid{grid-template-columns:1fr 1fr;gap:9px}.how-card{padding:16px}.cta{padding:30px 23px;display:block}.cta h2{font-size:24px}.cta .btn{margin-top:20px}.footer-row{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap;gap:13px}}
+
+.auth-overlay{position:fixed;inset:0;background:rgba(8,24,48,.58);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+.auth-overlay.open{display:flex}.auth-card{width:min(100%,440px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 25px 80px #071d4050;position:relative;max-height:90vh;overflow:auto}
+.auth-close{position:absolute;right:16px;top:13px;border:0;background:#f1f4f8;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;color:#53647a}
+.auth-card h2{font:800 25px "Plus Jakarta Sans";letter-spacing:-.8px;color:var(--navy);margin:8px 0}
+.auth-card>p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 19px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f2f5fa;padding:4px;border-radius:12px;margin:18px 0}
+.auth-tabs button{border:0;background:transparent;border-radius:9px;padding:10px;font-weight:800;color:#78869a;cursor:pointer}
+.auth-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px #102b5212}
+.auth-field{margin:12px 0}.auth-field label{display:block;font-size:11px;font-weight:800;color:#5d6e83;margin:0 0 7px}
+.auth-field input,.auth-field select{width:100%;height:45px;border:1px solid #dfe7f1;border-radius:10px;padding:0 12px;font-size:13px;outline:none}
+.auth-field input:focus,.auth-field select:focus{border-color:#8eaff0;box-shadow:0 0 0 3px #eaf1ff}
+.auth-submit{width:100%;margin-top:8px;height:47px}.auth-note{font-size:11px;color:#8a97a8;line-height:1.6;margin-top:13px;text-align:center}
+.auth-status{display:none;background:#edf7f1;color:#216647;border-radius:10px;padding:11px;font-size:12px;line-height:1.5;margin:12px 0}
+.auth-status.show{display:block}.account-chip{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;color:var(--navy)}
+.account-chip button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;color:#65758a;cursor:pointer}
+@media(max-width:560px){.auth-card{padding:22px 18px}.account-chip{font-size:10px}.account-chip button{padding:7px}}
+
 </style>
 </head>
 <body>
@@ -76,14 +94,78 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 <section class="split-cta" id="jadi-guru"><div class="container"><div class="cta"><div><h2>Punya ilmu untuk dibagikan?</h2><p>Bergabung sebagai pengajar dan bantu lebih banyak siswa meraih targetnya.</p></div><a class="btn btn-yellow" href="#daftar" data-action="register-tutor">Daftar jadi pengajar →</a></div></div></section>
 </main>
 <footer><div class="container footer-row"><a class="logo footer-logo" href="#" aria-label="TemanLes"><img class="brand-logo" src="/assets/temanles-logo.svg" alt="TemanLes"></a><span>© <span id="year"></span> TemanLes. TemanLes — teman belajar dan guru privat pilihanmu.</span><div class="footer-links"><a href="#cara-kerja">Cara kerja</a><a href="#guru">Pengajar</a><a href="#jadi-guru">Gabung sebagai guru</a></div></div></footer>
+
+<div class="auth-overlay" id="authOverlay" aria-hidden="true">
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" id="authClose" aria-label="Tutup">×</button>
+    <img src="/assets/temanles-logo.svg" alt="TemanLes" style="width:155px;height:auto;margin-bottom:10px">
+    <h2 id="authTitle">Selamat datang kembali</h2>
+    <p id="authSubtitle">Masuk untuk melanjutkan perjalanan belajarmu bersama TemanLes.</p>
+    <div class="auth-tabs"><button type="button" id="tabLogin" class="active">Masuk</button><button type="button" id="tabRegister">Daftar</button></div>
+    <div id="authStatus" class="auth-status" role="status"></div>
+    <form id="authForm">
+      <div class="auth-field" id="nameField" hidden><label for="authName">Nama lengkap</label><input id="authName" autocomplete="name" placeholder="Nama kamu"></div>
+      <div class="auth-field" id="roleField" hidden><label for="authRole">Daftar sebagai</label><select id="authRole"><option value="student">Siswa</option><option value="parent">Orang tua</option><option value="tutor">Guru / pengajar</option></select></div>
+      <div class="auth-field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+      <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter"></div>
+      <button class="btn auth-submit" id="authSubmit" type="submit">Masuk ke akun</button>
+    </form>
+    <div class="auth-note">Dengan melanjutkan, kamu menyetujui ketentuan layanan dan kebijakan privasi TemanLes.</div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://zhwnhauqghartdrtpzjz.supabase.co';
+const SUPABASE_KEY='sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const toast=document.getElementById('toast');let toastTimer;
-function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3400)}
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3600)}
 document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('[data-subject]').forEach(el=>el.addEventListener('click',()=>{document.getElementById('subject').value=el.dataset.subject}));
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const subject=document.getElementById('subject').value;const mode=document.getElementById('mode').value;const location=document.getElementById('location').value.trim();if(!subject){notify('Pilih mata pelajaran terlebih dahulu.');return}const p=new URLSearchParams({pelajaran:subject,metode:mode,lokasi:location});notify('Pencarian '+subject+' sudah disiapkan. Katalog guru akan aktif setelah backend TemanLes terhubung.');history.replaceState(null,'','#cari?'+p.toString())});
-document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();notify('Fitur akun TemanLes sedang disiapkan. Login dan pendaftaran akan aktif setelah autentikasi terhubung.')}))
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const subject=document.getElementById('subject').value;if(!subject){notify('Pilih mata pelajaran terlebih dahulu.');return}notify('Katalog guru sedang disiapkan. Akun TemanLes sudah mulai terhubung.')});
+const overlay=document.getElementById('authOverlay'),form=document.getElementById('authForm'),statusBox=document.getElementById('authStatus');
+let authMode='login';
+function showAuth(mode='login',role='student'){authMode=mode;overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setAuthMode(mode);if(mode==='register')document.getElementById('authRole').value=role;statusBox.classList.remove('show');}
+function closeAuth(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');}
+function setStatus(message){statusBox.textContent=message;statusBox.classList.add('show');}
+function setAuthMode(mode){authMode=mode;const registering=mode==='register';document.getElementById('tabLogin').classList.toggle('active',!registering);document.getElementById('tabRegister').classList.toggle('active',registering);document.getElementById('nameField').hidden=!registering;document.getElementById('roleField').hidden=!registering;document.getElementById('authPassword').autocomplete=registering?'new-password':'current-password';document.getElementById('authTitle').textContent=registering?'Buat akun TemanLes':'Selamat datang kembali';document.getElementById('authSubtitle').textContent=registering?'Daftar sebagai siswa, orang tua, atau pengajar.':'Masuk untuk melanjutkan perjalanan belajarmu bersama TemanLes.';document.getElementById('authSubmit').textContent=registering?'Buat akun gratis':'Masuk ke akun';statusBox.classList.remove('show');}
+document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();const role=el.dataset.action==='register-tutor'?'tutor':'student';showAuth(el.dataset.action==='login'?'login':'register',role)}));
+document.getElementById('tabLogin').addEventListener('click',()=>setAuthMode('login'));
+document.getElementById('tabRegister').addEventListener('click',()=>setAuthMode('register'));
+document.getElementById('authClose').addEventListener('click',closeAuth);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closeAuth()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAuth()});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const button=document.getElementById('authSubmit');button.disabled=true;button.textContent='Mohon tunggu...';statusBox.classList.remove('show');
+ const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;
+ try{
+  if(authMode==='register'){
+   const fullName=document.getElementById('authName').value.trim();const accountType=document.getElementById('authRole').value;
+   if(!fullName){setStatus('Nama lengkap wajib diisi.');return}
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,account_type:accountType},emailRedirectTo:location.origin}});
+   if(error)throw error;
+   if(data.session){setStatus('Akun berhasil dibuat dan kamu sudah masuk.');await updateAccountUI(data.session.user);}
+   else setStatus('Pendaftaran berhasil. Silakan cek email untuk konfirmasi akun sebelum masuk.');
+  }else{
+   const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+   setStatus('Berhasil masuk. Selamat datang di TemanLes!');await updateAccountUI(data.user);setTimeout(closeAuth,1100);
+  }
+ }catch(err){setStatus(err.message||'Terjadi kesalahan. Coba lagi.')}
+ finally{button.disabled=false;button.textContent=authMode==='register'?'Buat akun gratis':'Masuk ke akun'}
+});
+async function updateAccountUI(user){
+ const nav=document.querySelector('.navright');if(!user){nav.innerHTML='<a class="login" href="#masuk" data-action="login">Masuk</a><a class="btn btn-small" href="#daftar" data-action="register">Daftar gratis</a>';bindAuthLinks();return}
+ let profile=null;try{const {data}=await supabase.from('profiles').select('full_name,account_type').eq('id',user.id).single();profile=data}catch(e){}
+ const display=(profile?.full_name||user.email||'Akun').split(' ')[0];const roleLabel={student:'Siswa',parent:'Orang tua',tutor:'Pengajar'}[profile?.account_type]||'Akun';
+ nav.innerHTML='<div class="account-chip"><span>Halo, '+escapeHtml(display)+'</span><button id="signOutBtn" type="button">Keluar</button></div>';
+ document.getElementById('signOutBtn').addEventListener('click',async()=>{const {error}=await supabase.auth.signOut();if(error){notify(error.message);return}updateAccountUI(null);notify('Kamu sudah keluar dari akun.')});
+}
+function bindAuthLinks(){document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();showAuth(el.dataset.action==='login'?'login':'register',el.dataset.action==='register-tutor'?'tutor':'student')}))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const {data:{session}}=await supabase.auth.getSession();if(session?.user)await updateAccountUI(session.user);
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session)updateAccountUI(null)});
 </script>
 </body>
 </html>
