@@ -144,7 +144,7 @@ form.addEventListener('submit',async e=>{
   if(authMode==='register'){
    const fullName=document.getElementById('authName').value.trim();const accountType=document.getElementById('authRole').value;
    if(!fullName){setStatus('Nama lengkap wajib diisi.');return}
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,account_type:accountType},emailRedirectTo:location.origin}});
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,account_type:accountType},emailRedirectTo:'https://temanles.pages.dev'}});
    if(error)throw error;
    if(data.session){setStatus('Akun berhasil dibuat dan kamu sudah masuk.');await updateAccountUI(data.session.user);}
    else setStatus('Pendaftaran berhasil. Silakan cek email untuk konfirmasi akun sebelum masuk.');
