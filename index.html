@@ -113,12 +113,9 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 <div class="benefits"><article class="benefit"><div class="iconbox">🎯</div><h3>Pengajar sesuai target</h3><p>Temukan pengajar berdasarkan mata pelajaran, jenjang, pengalaman, dan kebutuhan belajarmu.</p></article><article class="benefit"><div class="iconbox">🏡</div><h3>Online atau datang ke rumah</h3><p>Pilih metode belajar yang paling nyaman, tanpa mengorbankan waktu dan aktivitasmu.</p></article><article class="benefit"><div class="iconbox">📈</div><h3>Belajar lebih terarah</h3><p>Bangun kebiasaan belajar, atur jadwal, dan pantau perkembangan bersama pengajar.</p></article></div>
 </div></section>
 <section class="tutor-section" id="guru"><div class="container">
-<div class="section-row"><div class="section-head"><span class="kicker">Pilihan pengajar</span><h2>Kenali calon guru privatmu</h2><p>Contoh tampilan profil pengajar TemanLes. Profil dan data nyata akan tampil setelah sistem tutor aktif.</p></div><a class="btn btn-outline btn-small" href="#cari">Cari berdasarkan kebutuhan →</a></div>
-<div class="tutor-grid">
-<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Contoh profil</span><div class="tutor-avatar">👩🏻‍🏫</div></div><div class="tutor-content"><div class="tutor-name">Nadia Putri <span class="check">●</span></div><div class="tutor-meta">Matematika · SMP & SMA</div><p class="tutor-desc">Pendampingan konsep dasar, persiapan ujian, dan latihan soal terarah.</p><div class="tutor-bottom"><span class="price">Tarif mulai<strong>Rp — / sesi</strong></span><span class="rating">★ Profil contoh</span></div></div></article>
-<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Contoh profil</span><div class="tutor-avatar">👨🏻‍🏫</div></div><div class="tutor-content"><div class="tutor-name">Rizky Pratama <span class="check">●</span></div><div class="tutor-meta">Bahasa Inggris · Semua level</div><p class="tutor-desc">Latihan percakapan, grammar, dan persiapan kebutuhan akademik.</p><div class="tutor-bottom"><span class="price">Tarif mulai<strong>Rp — / sesi</strong></span><span class="rating">★ Profil contoh</span></div></div></article>
-<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Contoh profil</span><div class="tutor-avatar">👩🏽‍🏫</div></div><div class="tutor-content"><div class="tutor-name">Alya Safitri <span class="check">●</span></div><div class="tutor-meta">IPA & Fisika · SMP & SMA</div><p class="tutor-desc">Belajar sains dengan penjelasan bertahap dan contoh sehari-hari.</p><div class="tutor-bottom"><span class="price">Tarif mulai<strong>Rp — / sesi</strong></span><span class="rating">★ Profil contoh</span></div></div></article>
-</div><p class="demo-note">Kartu di atas adalah contoh desain, bukan daftar guru aktif atau ulasan pelanggan.</p>
+<div class="section-row"><div class="section-head"><span class="kicker">Pilihan pengajar</span><h2>Kenali calon guru privatmu</h2><p>Profil pengajar yang telah diverifikasi dan aktif di TemanLes.</p></div><a class="btn btn-outline btn-small" href="#cari">Cari berdasarkan kebutuhan →</a></div>
+<div class="tutor-grid" id="featuredTutorResults"><div class="empty">Memuat profil pengajar...</div></div>
+<p class="demo-note" id="featuredTutorNote">Hanya pengajar terverifikasi dengan profil yang dipublikasikan yang ditampilkan.</p>
 </div></section>
 <section id="pelajaran"><div class="container"><div class="section-head"><span class="kicker">Jelajahi pelajaran</span><h2>Satu tempat untuk banyak keahlian</h2><p>Dari pelajaran sekolah hingga keterampilan baru, pilih bidang yang ingin kamu kembangkan.</p></div>
 <div class="subject-area">
@@ -165,6 +162,40 @@ const publicResultsGrid=document.getElementById('publicTutorResults');
 const publicResultsEmpty=document.getElementById('publicTutorEmpty');
 const rupiah=value=>value==null?'Tarif belum diatur':'Rp '+Number(value).toLocaleString('id-ID')+' / jam';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function loadFeaturedTutors(){
+ const target=document.getElementById('featuredTutorResults');
+ const note=document.getElementById('featuredTutorNote');
+ if(!target)return;
+ try{
+  const {data:tutors,error}=await supabase.from('tutor_profiles')
+   .select('user_id,display_name,headline,bio,education,experience_years,hourly_rate,teaching_modes,city,district')
+   .eq('verification_status','approved').eq('is_published',true)
+   .order('created_at',{ascending:false}).limit(6);
+  if(error)throw error;
+  if(!tutors?.length){target.innerHTML='<div class="empty">Belum ada pengajar aktif yang dipublikasikan. Pengajar yang sudah lolos verifikasi akan muncul di sini.</div>';return;}
+  const ids=tutors.map(t=>t.user_id);
+  const {data:links,error:linkError}=await supabase.from('tutor_subjects')
+   .select('tutor_user_id,subjects(name)').in('tutor_user_id',ids);
+  if(linkError)throw linkError;
+  const subjects={};
+  (links||[]).forEach(link=>{const name=link.subjects?.name;if(name)(subjects[link.tutor_user_id]??=[]).push(name)});
+  target.innerHTML=tutors.map((t,index)=>{
+   const subs=[...new Set(subjects[t.user_id]||[])];
+   const modes=(t.teaching_modes||[]).map(m=>m==='online'?'Online':m==='home_visit'?'Datang ke rumah':m);
+   const location=[t.city,t.district].filter(Boolean).join(', ');
+   const detail=[...subs,...modes,location].filter(Boolean).map(escapeHTML).join(' · ');
+   const bio=t.bio||t.headline||'Pengajar terverifikasi TemanLes.';
+   const avatar=['👩🏻‍🏫','👨🏻‍🏫','👩🏽‍🏫'][index%3];
+   const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';
+   return '<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Terverifikasi</span><div class="tutor-avatar">'+avatar+'</div></div><div class="tutor-content"><div class="tutor-name">'+escapeHTML(t.display_name||'Pengajar TemanLes')+' <span class="check">●</span></div><div class="tutor-meta">'+(detail||'Pengajar privat')+'</div><p class="tutor-desc">'+escapeHTML(bio)+'</p><div class="tutor-bottom"><span class="price">Tarif<strong>'+escapeHTML(price)+'</strong></span><a class="rating" href="/dashboard.html">Lihat profil →</a></div></div></article>';
+  }).join('');
+  if(note)note.textContent='Menampilkan '+tutors.length+' pengajar aktif yang telah lolos verifikasi.';
+ }catch(error){
+  console.error('Gagal memuat pengajar pilihan:',error);
+  target.innerHTML='<div class="empty">Profil pengajar belum dapat dimuat. Silakan muat ulang halaman.</div>';
+  if(note)note.textContent='Terjadi kendala saat mengambil data pengajar.';
+ }
+}
 async function searchPublicTutors(){
  const subjectName=document.getElementById('subject').value.trim();
  const modeValue=document.getElementById('mode').value;
@@ -204,6 +235,7 @@ async function searchPublicTutors(){
  finally{button.disabled=false;button.textContent='Cari pengajar →';}
 }
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();searchPublicTutors();});
+loadFeaturedTutors();
 const overlay=document.getElementById('authOverlay'),form=document.getElementById('authForm'),statusBox=document.getElementById('authStatus');
 let authMode='login';
 function showAuth(mode='login',role='student'){authMode=mode;overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setAuthMode(mode);if(mode==='register')document.getElementById('authRole').value=role;statusBox.classList.remove('show');}
