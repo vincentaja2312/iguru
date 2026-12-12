@@ -174,6 +174,9 @@ async function loadFeaturedTutors(){
   if(error)throw error;
   if(!tutors?.length){target.innerHTML='<div class="empty">Belum ada pengajar aktif yang dipublikasikan. Pengajar yang sudah lolos verifikasi akan muncul di sini.</div>';return;}
   const ids=tutors.map(t=>t.user_id);
+  const {data:ratingRows,error:ratingError}=await supabase.from('tutor_reviews').select('tutor_user_id,rating').in('tutor_user_id',ids);
+  if(ratingError)throw ratingError;
+  const ratingMap={};(ratingRows||[]).forEach(r=>{const a=ratingMap[r.tutor_user_id]??={sum:0,count:0};a.sum+=r.rating;a.count++});
   const {data:links,error:linkError}=await supabase.from('tutor_subjects')
    .select('tutor_user_id,subjects(name)').in('tutor_user_id',ids);
   if(linkError)throw linkError;
@@ -186,8 +189,8 @@ async function loadFeaturedTutors(){
    const detail=[...subs,...modes,location].filter(Boolean).map(escapeHTML).join(' · ');
    const bio=t.bio||t.headline||'Pengajar terverifikasi TemanLes.';
    const avatar=['👩🏻‍🏫','👨🏻‍🏫','👩🏽‍🏫'][index%3];
-   const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';
-   return '<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Terverifikasi</span><div class="tutor-avatar">'+avatar+'</div></div><div class="tutor-content"><div class="tutor-name">'+escapeHTML(t.display_name||'Pengajar TemanLes')+' <span class="check">●</span></div><div class="tutor-meta">'+(detail||'Pengajar privat')+'</div><p class="tutor-desc">'+escapeHTML(bio)+'</p><div class="tutor-bottom"><span class="price">Tarif<strong>'+escapeHTML(price)+'</strong></span><a class="rating" href="/dashboard.html">Lihat profil →</a></div></div></article>';
+   const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';const rating=ratingMap[t.user_id];const ratingLabel=rating?('★ '+(rating.sum/rating.count).toFixed(1)+' ('+rating.count+' ulasan)'):'Belum ada rating';
+   return '<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Terverifikasi</span><div class="tutor-avatar">'+avatar+'</div></div><div class="tutor-content"><div class="tutor-name">'+escapeHTML(t.display_name||'Pengajar TemanLes')+' <span class="check">●</span></div><div class="tutor-meta">'+(detail||'Pengajar privat')+'</div><p class="tutor-desc">'+escapeHTML(bio)+'</p><div class="tutor-bottom"><span class="price">Tarif<strong>'+escapeHTML(price)+'</strong></span><span class="rating">'+escapeHTML(ratingLabel)+'</span><a class="rating" href="/dashboard.html">Lihat profil →</a></div></div></article>';
   }).join('');
   if(note)note.textContent='Menampilkan '+tutors.length+' pengajar aktif yang telah lolos verifikasi.';
  }catch(error){
