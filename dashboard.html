@@ -58,7 +58,7 @@ async function openDailyClass(bookingId,button){
   const Daily=await loadDailySdk();
   await closeDailyClass();
   $('dailyOverlay').classList.add('open');$('dailyOverlay').setAttribute('aria-hidden','false');
-  dailyCallFrame=Daily.createFrame($('dailyFrame'),{iframeStyle:{width:'100%',height:'100%',border:'0'},showLeaveButton:true,showFullscreenButton:true,lang:'id'});
+  dailyCallFrame=Daily.createFrame($('dailyFrame'),{iframeStyle:{width:'100%',height:'100%',border:'0'},showLeaveButton:true,showFullscreenButton:true,lang:'en'});
   dailyCallFrame.on('left-meeting',()=>closeDailyClass());
   dailyCallFrame.on('error',e=>{console.error('Daily call error',e);toast('Ada kendala pada koneksi kelas. Coba masuk kembali.')});
   await dailyCallFrame.join({url:data.room_url,token:data.token});
