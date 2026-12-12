@@ -20,6 +20,7 @@
 <div class="wrap layout"><aside class="side" id="sidebar"><h3>Menu utama</h3><button class="active" data-view="overview">Ringkasan</button><button data-view="find" id="findNav">Cari guru</button><button data-view="bookings">Booking saya</button><button data-view="profile" id="profileNav">Profil pengajar</button><button data-view="availability" id="availabilityNav">Jadwal mengajar</button></aside>
 <main class="main"><div class="welcome"><span class="kicker" id="roleText">DASHBOARD</span><h1 id="welcomeTitle">Selamat datang di TemanLes</h1><p id="welcomeDesc">Kelola perjalanan belajar dan aktivitasmu di satu tempat.</p></div>
 <section id="overviewView">
+<div class="panel" id="calendarSyncPanel"><h2>Sinkronisasi kalender</h2><p class="sub">Hubungkan jadwal TemanLes ke Google Calendar, Apple Calendar, atau kalender HP. Jadwal yang diterima akan diperbarui melalui kalender berlangganan.</p><button class="btn" id="connectCalendarBtn" type="button">Siapkan kalender saya</button><div id="calendarSyncLinks" class="hidden" style="margin-top:14px"><p class="sub">Pilih perangkat atau layanan kalender:</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" id="appleCalendarLink" href="#" style="display:inline-block">Apple / Kalender HP</a><button class="btn alt" id="googleCalendarLink" type="button">Google Calendar</button><button class="btn alt" id="copyCalendarUrl" type="button">Salin alamat kalender</button></div><p class="sub" id="calendarSyncHelp" style="margin-top:10px">Apple: buka tautan untuk berlangganan. Google: salin alamat kalender, lalu buka Google Calendar → Setelan → Tambahkan kalender → Dari URL.</p></div></div>
 <div class="stats"><div class="stat"><small id="statOneLabel">Booking aktif</small><strong id="statOne">—</strong></div><div class="stat"><small id="statTwoLabel">Total sesi</small><strong id="statTwo">—</strong></div><div class="stat"><small>Status akun</small><strong id="statThree" style="font-size:16px">Aktif</strong></div></div>
 <div class="panel"><h2>Mulai dari sini</h2><p class="sub" id="quickDesc">Temukan guru yang sesuai kebutuhan belajarmu atau lihat status booking.</p><button class="btn" id="quickAction">Cari guru privat</button></div>
 <div class="panel"><h2>Aktivitas terbaru</h2><div id="recentBookings" class="empty">Memuat aktivitas...</div></div>
@@ -34,6 +35,21 @@ import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');
 const $=id=>document.getElementById(id);let user,profile,subjects=[],tutorProfile=null;
 function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
+let calendarFeedUrl='';
+$('connectCalendarBtn').addEventListener('click',async()=>{
+ const button=$('connectCalendarBtn');button.disabled=true;button.textContent='Menyiapkan...';
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw new Error('Sesi login berakhir. Silakan login ulang.');
+  const response=await fetch('https://zhwnhauqghartdrtpzjz.supabase.co/functions/v1/calendar-feed',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C','Content-Type':'application/json'}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Gagal menyiapkan kalender.');
+  calendarFeedUrl=data.feed_url;$('appleCalendarLink').href=data.webcal_url;$('calendarSyncLinks').classList.remove('hidden');button.textContent='Perbarui tautan kalender';toast('Alamat kalender berhasil dibuat.');
+ }catch(e){toast(e.message||'Gagal menyiapkan kalender.');button.textContent='Coba siapkan lagi';}
+ finally{button.disabled=false;}
+});
+$('googleCalendarLink').addEventListener('click',()=>{if(!calendarFeedUrl)return;window.open('https://calendar.google.com/calendar/u/0/r/settings/addbyurl','_blank','noopener');toast('Salin alamat kalender, lalu tempel di kolom Dari URL Google Calendar.');});
+$('copyCalendarUrl').addEventListener('click',async()=>{if(!calendarFeedUrl)return;try{await navigator.clipboard.writeText(calendarFeedUrl);toast('Alamat kalender disalin.')}catch(e){toast('Tidak bisa menyalin otomatis. Tekan dan tahan alamat kalender jika ditampilkan.')}});
+
 let dailyCallFrame=null;
 let dailySdkPromise=null;
 async function loadDailySdk(){
