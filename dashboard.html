@@ -49,21 +49,32 @@ async function closeDailyClass(){
 $('dailyClose').addEventListener('click',closeDailyClass);
 $('dailyOverlay').addEventListener('click',e=>{if(e.target===$('dailyOverlay'))closeDailyClass()});
 async function openDailyClass(bookingId,button){
- const oldText=button.textContent;button.disabled=true;button.textContent='Menyiapkan kelas...';
+ const original=button?.textContent;
+ let stage='meminta akses kelas';
  try{
+  if(button){button.disabled=true;button.textContent='Menyiapkan kelas...'}
   const {data,error}=await sb.functions.invoke('create-daily-access',{body:{booking_id:bookingId}});
-  if(error)throw error;
-  if(data?.error)throw new Error(data.error);
-  if(!data?.room_url||!data?.token)throw new Error('Data akses kelas tidak lengkap.');
+  if(error)throw new Error(error.message||'Gagal meminta akses dari server.');
+  if(!data?.room_url||!data?.token)throw new Error(data?.error||'Server belum mengirim alamat ruang dan token Daily.');
+  stage='memuat Daily Video SDK';
   const Daily=await loadDailySdk();
+  if(!Daily||typeof Daily.createFrame!=='function')throw new Error('Daily Video SDK tidak berhasil dimuat.');
+  stage='menyiapkan tampilan kelas';
   await closeDailyClass();
   $('dailyOverlay').classList.add('open');$('dailyOverlay').setAttribute('aria-hidden','false');
   dailyCallFrame=Daily.createFrame($('dailyFrame'),{iframeStyle:{width:'100%',height:'100%',border:'0'},showLeaveButton:true,showFullscreenButton:true,lang:'en'});
   dailyCallFrame.on('left-meeting',()=>closeDailyClass());
-  dailyCallFrame.on('error',e=>{console.error('Daily call error',e);toast('Ada kendala pada koneksi kelas. Coba masuk kembali.')});
+  dailyCallFrame.on('error',e=>{console.error('Daily call error',e);toast('Koneksi video bermasalah: '+(e?.errorMsg||e?.message||'silakan coba masuk kembali.'))});
+  stage='bergabung ke ruang video';
   await dailyCallFrame.join({url:data.room_url,token:data.token});
- }catch(e){console.error('openDailyClass',e);toast(e?.message||'Gagal membuka kelas virtual.')}
- finally{button.disabled=false;button.textContent=oldText}
+ }catch(e){
+  console.error('openDailyClass failed at '+stage,e);
+  const detail=e?.message||e?.errorMsg||(typeof e==='string'?e:JSON.stringify(e));
+  toast('Gagal '+stage+'. '+(detail&&detail!=='{}'?detail:'Periksa koneksi browser lalu coba lagi.'));
+  if(dailyCallFrame){try{dailyCallFrame.destroy()}catch(_){}dailyCallFrame=null}
+  $('dailyFrame').innerHTML='';
+  $('dailyOverlay').classList.remove('open');$('dailyOverlay').setAttribute('aria-hidden','true');
+ }finally{if(button){button.disabled=false;button.textContent=original||'Buka kelas virtual'}}
 }
 
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
