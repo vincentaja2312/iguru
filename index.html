@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 </div></section>
 <div class="container search-wrap" id="cari"><form class="search-panel" id="searchForm">
 <div class="field"><label for="subject">Mata pelajaran</label><select id="subject"><option value="">Pilih pelajaran</option><option>Matematika</option><option>Bahasa Inggris</option><option>Fisika</option><option>Kimia</option><option>Biologi</option><option>Bahasa Indonesia</option><option>Mengaji</option><option>Musik</option><option>Coding</option><option>Calistung</option></select></div>
-<div class="field"><label for="mode">Metode belajar</label><select id="mode"><option value="">Semua metode</option><option>Online</option><option>Guru datang ke rumah</option></select></div>
+<div class="field"><label for="mode">Metode belajar</label><select id="mode"><option value="">Semua metode</option><option value="online">Online</option><option value="home_visit">Guru datang ke rumah</option></select></div>
 <div class="field"><label for="location">Lokasi</label><input id="location" placeholder="Kota atau area"></div>
 <button class="btn" type="submit">Cari pengajar →</button>
 </form></div>
@@ -196,7 +196,7 @@ async function searchPublicTutors(){
   const ids=filtered.map(t=>t.user_id);
   const {data:links,error:linksError}=await supabase.from('tutor_subjects').select('tutor_user_id,subjects(name)').in('tutor_user_id',ids);
   if(linksError)throw linksError;
-  const subjectMap={};(links||[]).forEach(link=>{(subjectMap[link.tutor_user_id]??=[]).push(link.subjects?.name).filter(Boolean)});
+  const subjectMap={};(links||[]).forEach(link=>{{const n=link.subjects?.name;if(n)(subjectMap[link.tutor_user_id]??=[]).push(n)}});
   document.getElementById('searchResultsTitle').textContent=filtered.length+' pengajar ditemukan';
   document.getElementById('searchResultsSummary').textContent=[subjectName,modeValue==='online'?'Online':modeValue==='home_visit'?'Guru datang ke rumah':'',locationValue].filter(Boolean).join(' · ')||'Semua pengajar terverifikasi';
   publicResultsGrid.innerHTML=filtered.map(t=>{const modes=(t.teaching_modes||[]).map(m=>m==='online'?'Online':m==='home_visit'?'Datang ke rumah':m);const subs=subjectMap[t.user_id]||[];return '<article class="public-tutor-card"><div class="public-tutor-top"><div class="public-tutor-avatar">👩🏻‍🏫</div><div><h3>'+escapeHTML(t.display_name||'Pengajar TemanLes')+'</h3><div class="subline">'+escapeHTML(t.headline||'Pengajar privat')+'</div></div></div><p>'+escapeHTML(t.bio||'Pengajar terverifikasi TemanLes. Hubungi melalui sistem booking untuk mengetahui detail sesi belajar.')+'</p><div class="public-tutor-tags">'+subs.map(s=>'<span>'+escapeHTML(s)+'</span>').join('')+modes.map(m=>'<span>'+escapeHTML(m)+'</span>').join('')+'</div><div class="subline">'+[t.city,t.district].filter(Boolean).map(escapeHTML).join(', ')+'</div><div class="public-tutor-bottom"><div><small>Tarif per jam</small><strong>'+rupiah(t.hourly_rate)+'</strong></div><a class="btn btn-small" href="/dashboard.html">Lihat & booking →</a></div></article>'}).join('');
