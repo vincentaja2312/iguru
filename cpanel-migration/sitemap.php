@@ -37,6 +37,8 @@ function tl_markdown(string $md): string {
 
 header('Content-Type: application/xml; charset=UTF-8');
 $urls=[['loc'=>TL_SITE_URL.'/','freq'=>'weekly','priority'=>'1.0'],['loc'=>TL_SITE_URL.'/blog/','freq'=>'daily','priority'=>'0.8']];
+$landingPages=['les-privat-sd','les-privat-smp','les-privat-sma','les-matematika','les-bahasa-inggris','les-fisika','les-kimia','les-biologi','les-bahasa-indonesia','les-mengaji','les-musik','les-coding','les-calistung','daftar-guru'];
+foreach($landingPages as $path){$urls[]=['loc'=>TL_SITE_URL.'/'.$path.'/','freq'=>'monthly','priority'=>($path==='daftar-guru'?'0.6':'0.8')];}
 try { $rows=tl_supabase_get('blog_posts',['select'=>'slug,published_at','status'=>'eq.published','order'=>'published_at.desc','limit'=>'5000']); foreach($rows as $p){$urls[]=['loc'=>TL_SITE_URL.'/blog/'.rawurlencode($p['slug']),'last'=>$p['published_at']??null,'freq'=>'monthly','priority'=>'0.7'];} } catch(Throwable $e) { error_log('TemanLes sitemap: '.$e->getMessage()); }
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
 foreach($urls as $u){echo '<url><loc>'.htmlspecialchars($u['loc'],ENT_XML1|ENT_QUOTES,'UTF-8').'</loc>';if(!empty($u['last']))echo '<lastmod>'.date(DATE_W3C,strtotime($u['last'])).'</lastmod>';echo '<changefreq>'.$u['freq'].'</changefreq><priority>'.$u['priority'].'</priority></url>';}
