@@ -15,6 +15,37 @@
   }
 }
   .daily-overlay{position:fixed;inset:0;background:rgba(7,18,35,.88);z-index:30;display:none;align-items:center;justify-content:center;padding:12px}.daily-overlay.open{display:flex}.daily-modal{width:min(1200px,100%);height:min(850px,96vh);background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35)}.daily-head{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);font-weight:800;color:var(--navy)}.daily-close{border:0;background:#edf3ff;color:var(--navy);border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer}.daily-frame{flex:1;min-height:0;background:#101827}@media(max-width:600px){.daily-overlay{padding:0}.daily-modal{height:100dvh;border-radius:0}.daily-head{height:48px}}
+
+/* TEMANLES PLAYFUL BOLD DASHBOARD — presentation only */
+:root{--navy:#172554;--blue:#315CFF;--pale:#EEF1FF;--ink:#202B45;--muted:#69758F;--line:#E8E9F4;--bg:#FFF9F2;--green:#12A879;--gold:#F6B82E}
+body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 28%),#f7f7ff;color:var(--ink)}
+.top{height:76px;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #eeedf6}
+.brand{height:66px;max-width:185px}
+.layout{gap:20px;padding-top:30px}
+.side,.panel{border:2px solid #fff;border-radius:22px;box-shadow:0 12px 32px #26386d0c}
+.side{background:linear-gradient(180deg,#fff,#f9f8ff);padding:16px}
+.side button{border-radius:14px;padding:13px 12px;transition:.18s}
+.side button.active,.side button:hover{background:#e9edff;color:#315cff}
+.welcome{padding:23px 26px;background:linear-gradient(120deg,#fff0e4,#f0f2ff);border:2px solid #fff;border-radius:25px;margin-bottom:20px}
+.welcome .kicker{color:#f0784d}.welcome h1{color:#172554;font-size:30px}
+.panel{padding:23px}
+.panel h2{color:#172554}
+.stat{border:2px solid #fff;border-radius:20px;background:linear-gradient(145deg,#fff,#f4f5ff);box-shadow:0 10px 26px #26386d0b}
+.stat:nth-child(2){background:linear-gradient(145deg,#fff,#fff2e7)}
+.stat:nth-child(3){background:linear-gradient(145deg,#fff,#eaf9f2)}
+.stat strong{color:#315cff}
+.btn{border-radius:13px;background:linear-gradient(135deg,#315cff,#704bff);box-shadow:0 8px 18px #315cff27;transition:.18s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:#fff;border:1.5px solid #dfe4fa;color:#315cff;box-shadow:none}
+.booking,.tutor{border:1.5px solid #ecebfa;border-radius:17px;background:#fff}
+.booking{padding:16px}
+.status{border-radius:20px}
+.field input,.field select,.field textarea{border-radius:13px;border:1.5px solid #e5e8f5}
+.notice{border-radius:15px;background:#eef2ff;color:#31518e}
+.avatar-preview{border:3px solid #fff;box-shadow:0 0 0 2px #dce3ff}
+.toast{border-radius:14px;background:#172554}
+@media(max-width:760px){.layout{padding-top:17px}.welcome{padding:19px}.panel{padding:17px}.side{border-radius:18px}}
+
 </style></head><body>
 <header class="top"><div class="wrap nav"><a href="/"><img class="brand" src="/assets/temanles-logo-transparent.webp" alt="TemanLes"></a><div class="navright"><span id="userLabel">Memuat akun...</span><button class="btn alt" id="logout">Keluar</button></div></div></header>
 <div class="wrap layout"><aside class="side" id="sidebar"><h3>Menu utama</h3><button class="active" data-view="overview">Ringkasan</button><button data-view="find" id="findNav">Cari guru</button><button data-view="bookings">Booking saya</button><button data-view="profile" id="profileNav">Profil pengajar</button><button data-view="availability" id="availabilityNav">Jadwal mengajar</button></aside>
