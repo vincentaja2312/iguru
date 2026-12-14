@@ -205,9 +205,9 @@ async function loadBookings(){const isTutor=profile.account_type==='tutor';const
 
 const rupiah=v=>'Rp'+Number(v||0).toLocaleString('id-ID');
 let payoutFee=0,availablePayout=0;
-function updatePayoutPreview(){const amount=Math.max(0,Number($('payoutAmount')?.value||0));$('payoutFeePreview').value=rupiah(payoutFee);$('payoutNetPreview').value=rupiah(Math.max(0,amount-payoutFee))}
+function updatePayoutPreview(){const amount=Math.max(0,Number($('payoutAmount')?.value||0));const bank=$('payoutBank')?.value;const fee=bank==='BCA'?0:payoutFee;$('payoutFeePreview').value=rupiah(fee);$('payoutNetPreview').value=rupiah(Math.max(0,amount-fee))}
 $('payoutAmount')?.addEventListener('input',updatePayoutPreview);
-$('payoutBank')?.addEventListener('change',()=>{$('payoutBankOther').classList.toggle('hidden',$('payoutBank').value!=='__other__');if($('payoutBank').value!=='__other__')$('payoutBankOther').value=''});
+$('payoutBank')?.addEventListener('change',()=>{$('payoutBankOther').classList.toggle('hidden',$('payoutBank').value!=='__other__');if($('payoutBank').value!=='__other__')$('payoutBankOther').value='';updatePayoutPreview()});
 async function loadEarnings(){
  const [payRes,payoutRes,settingsRes]=await Promise.all([
   sb.from('finance_payments').select('id,gross_amount,commission_rate,commission_amount,tutor_net_amount,status,paid_at,created_at,payment_method').eq('tutor_user_id',user.id).order('created_at',{ascending:false}).limit(50),
