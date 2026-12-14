@@ -31,8 +31,8 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 .auth-overlay{position:fixed;inset:0;background:rgba(8,24,48,.58);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
 .auth-overlay.open{display:flex}.auth-card{width:min(100%,440px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 25px 80px #071d4050;position:relative;max-height:90vh;overflow:auto}
 .auth-close{position:absolute;right:16px;top:13px;border:0;background:#f1f4f8;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer;color:#53647a}
-.auth-card h2{font:800 25px "Plus Jakarta Sans";letter-spacing:-.8px;color:var(--navy);margin:8px 0}
-.auth-card>p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 19px}
+.auth-card h2{font:800 25px "Plus Jakarta Sans";letter-spacing:-.8px;color:var(--navy);margin:8px 0;text-align:center}
+.auth-card>p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 19px;text-align:center}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f2f5fa;padding:4px;border-radius:12px;margin:18px 0}
 .auth-tabs button{border:0;background:transparent;border-radius:9px;padding:10px;font-weight:800;color:#78869a;cursor:pointer}
 .auth-tabs button.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px #102b5212}
@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
 <div class="auth-overlay" id="authOverlay" aria-hidden="true">
   <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="auth-close" id="authClose" aria-label="Tutup">×</button>
-    <img src="/assets/temanles-logo-transparent.webp" alt="TemanLes" style="width:155px;height:auto;margin-bottom:10px">
+    <div class="auth-brand" style="display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto 14px"><img src="/assets/temanles-logo-transparent.webp" alt="TemanLes" style="display:block;width:155px;height:auto;margin:0 auto"></div>
     <h2 id="authTitle">Selamat datang kembali</h2>
     <p id="authSubtitle">Masuk untuk melanjutkan perjalanan belajarmu bersama TemanLes.</p>
     <div class="auth-tabs"><button type="button" id="tabLogin" class="active">Masuk</button><button type="button" id="tabRegister">Daftar</button></div>
