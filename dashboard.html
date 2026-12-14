@@ -64,7 +64,7 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 28%),#f7f7ff;c
 <div class="notice" id="payoutFeeNotice">Memuat biaya transfer...</div>
 <div class="field"><label>Nominal saldo yang ingin dicairkan (Rp)</label><input id="payoutAmount" type="number" min="1" step="1000" placeholder="Contoh: 500000"></div>
 <div class="grid2"><div class="field"><label>Biaya transfer (ditanggung guru)</label><input id="payoutFeePreview" readonly value="Rp0"></div><div class="field"><label>Estimasi diterima guru</label><input id="payoutNetPreview" readonly value="Rp0"></div></div>
-<div class="grid2"><div class="field"><label>Bank tujuan</label><select id="payoutBank"><option>BCA</option><option>Mandiri</option><option>BNI</option><option>BRI</option><option>BSI</option><option>Bank lain</option></select></div><div class="field"><label>Nama pemilik rekening</label><input id="payoutHolder" maxlength="120" placeholder="Sesuai nama rekening"></div></div>
+<div class="grid2"><div class="field"><label>Bank tujuan</label><select id="payoutBank"><option value="BCA">BCA</option><option value="Mandiri">Mandiri</option><option value="BNI">BNI</option><option value="BRI">BRI</option><option value="BSI">BSI</option><option value="__other__">Bank lain</option></select><input id="payoutBankOther" class="hidden" maxlength="100" placeholder="Tulis nama bank tujuan" style="margin-top:9px"></div><div class="field"><label>Nama pemilik rekening</label><input id="payoutHolder" maxlength="120" placeholder="Sesuai nama rekening"></div></div>
 <div class="field"><label>Nomor rekening</label><input id="payoutAccount" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="Nomor rekening"></div>
 <button class="btn" id="requestPayout" type="button">Ajukan pencairan</button><p class="sub" style="margin-top:10px">Pengajuan diperiksa admin. Biaya final mengikuti pengaturan TemanLes dan biaya aktual bank.</p></div>
 <div class="panel"><h2>Riwayat pendapatan</h2><div id="earningPayments" class="empty">Memuat...</div></div>
@@ -207,6 +207,7 @@ const rupiah=v=>'Rp'+Number(v||0).toLocaleString('id-ID');
 let payoutFee=0,availablePayout=0;
 function updatePayoutPreview(){const amount=Math.max(0,Number($('payoutAmount')?.value||0));$('payoutFeePreview').value=rupiah(payoutFee);$('payoutNetPreview').value=rupiah(Math.max(0,amount-payoutFee))}
 $('payoutAmount')?.addEventListener('input',updatePayoutPreview);
+$('payoutBank')?.addEventListener('change',()=>{$('payoutBankOther').classList.toggle('hidden',$('payoutBank').value!=='__other__');if($('payoutBank').value!=='__other__')$('payoutBankOther').value=''});
 async function loadEarnings(){
  const [payRes,payoutRes,settingsRes]=await Promise.all([
   sb.from('finance_payments').select('id,gross_amount,commission_rate,commission_amount,tutor_net_amount,status,paid_at,created_at,payment_method').eq('tutor_user_id',user.id).order('created_at',{ascending:false}).limit(50),
@@ -229,10 +230,10 @@ async function loadEarnings(){
  $('payoutHistory').innerHTML=payouts.length?payouts.map(x=>'<div class="booking"><div class="row"><h3>'+date(x.requested_at)+'</h3><span class="status '+(x.status==='paid'?'completed':x.status==='rejected'?'rejected':'')+'">'+(labels[x.status]||esc(x.status))+'</span></div><p>Pengajuan: '+rupiah(x.amount)+' · Biaya: '+rupiah(x.transfer_fee)+' · Diterima: <b>'+rupiah(x.net_amount)+'</b></p><p>'+esc(x.bank_name||'')+' · '+esc(x.account_holder||'')+'</p>'+(x.admin_note?'<p>Catatan admin: '+esc(x.admin_note)+'</p>':'')+(x.transfer_reference?'<p>Referensi transfer: '+esc(x.transfer_reference)+'</p>':'')+'</div>').join(''):'<div class="empty">Belum ada riwayat pencairan.</div>';
 }
 $('requestPayout')?.addEventListener('click',async()=>{
- const amount=Number($('payoutAmount').value),bank=$('payoutBank').value,holder=$('payoutHolder').value.trim(),account=$('payoutAccount').value.replace(/\s/g,'');
+ const amount=Number($('payoutAmount').value),bankChoice=$('payoutBank').value,bank=bankChoice==='__other__'?$('payoutBankOther').value.trim():bankChoice,holder=$('payoutHolder').value.trim(),account=$('payoutAccount').value.replace(/\s/g,'');
  if(!Number.isFinite(amount)||amount<=0){toast('Masukkan nominal pencairan yang valid.');return}
  if(amount>availablePayout){toast('Nominal melebihi saldo tersedia.');return}
- if(!holder||!account){toast('Nama pemilik dan nomor rekening wajib diisi.');return}
+ if(!bank||!holder||!account){toast('Nama bank, pemilik, dan nomor rekening wajib diisi.');return}
  const b=$('requestPayout');b.disabled=true;b.textContent='Mengirim pengajuan...';
  try{const{error}=await sb.from('tutor_payouts').insert({tutor_user_id:user.id,amount,bank_name:bank,account_number:account,account_number_masked:account.slice(-4).padStart(account.length,'•'),account_holder:holder,status:'requested'});if(error)throw error;toast('Pengajuan pencairan berhasil dikirim.');$('payoutAmount').value='';$('payoutAccount').value='';await loadEarnings()}
  catch(err){toast(err.message||'Pengajuan gagal.')}
