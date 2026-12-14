@@ -4,4 +4,4 @@ Disallow: /dashboard.html
 Disallow: /admin/
 Disallow: /admin.html
 
-Sitemap: https://temanles.pages.dev/sitemap.xml
+Sitemap: https://temanles.com/sitemap.xml
