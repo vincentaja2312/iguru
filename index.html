@@ -7,7 +7,8 @@
 <meta name="description" content="Temukan guru privat yang tepat di TemanLes. Les online atau guru datang ke rumah, jadwal fleksibel, dan pengalaman belajar yang lebih personal.">
 <title>TemanLes — Cari Guru Privat Online & ke Rumah</title>
 <link rel="canonical" href="https://temanles.pages.dev/">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="index,follow,max-image-preview:large">\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Apa itu TemanLes?","acceptedAnswer":{"@type":"Answer","text":"TemanLes adalah platform untuk membantu siswa dan orang tua menemukan pengajar privat sesuai mata pelajaran dan kebutuhan belajar, baik secara online maupun dengan opsi guru datang ke rumah jika tersedia."}},{"@type":"Question","name":"Bagaimana cara mencari guru privat di TemanLes?","acceptedAnswer":{"@type":"Answer","text":"Pilih mata pelajaran, metode belajar dan lokasi bila diperlukan, lalu cari pengajar. Lihat profil yang tersedia dan lanjutkan booking melalui akun TemanLes."}},{"@type":"Question","name":"Apakah les bisa dilakukan secara online dan tatap muka?","acceptedAnswer":{"@type":"Answer","text":"Pengajar dapat menawarkan metode online, datang ke rumah, atau keduanya. Pilihan bergantung pada metode yang diaktifkan pada profil masing-masing pengajar."}},{"@type":"Question","name":"Bagaimana cara mendaftar sebagai siswa atau orang tua?","acceptedAnswer":{"@type":"Answer","text":"Klik Daftar Gratis, isi nama, email, kata sandi, pilih jenis akun Siswa atau Orang tua, lalu masukkan nomor WhatsApp aktif dan ikuti petunjuk konfirmasi email jika diminta."}},{"@type":"Question","name":"Apakah saya bisa menjadi guru privat di TemanLes?","acceptedAnswer":{"@type":"Answer","text":"Daftar dengan memilih jenis akun Guru atau Pengajar, lengkapi profil, mata pelajaran, pengalaman, tarif, dan metode mengajar. Profil akan ditinjau sebelum ditampilkan."}},{"@type":"Question","name":"Bagaimana cara membuat jadwal dan booking les?","acceptedAnswer":{"@type":"Answer","text":"Masuk ke akun TemanLes, pilih pengajar, lalu lanjutkan permintaan booking melalui dashboard. Periksa mata pelajaran, metode, tanggal, dan waktu."}},{"@type":"Question","name":"Apakah semua pengajar langsung tampil di hasil pencarian?","acceptedAnswer":{"@type":"Answer","text":"Katalog publik menampilkan profil pengajar yang telah disetujui dan dipublikasikan."}},{"@type":"Question","name":"Bagaimana jika saya membutuhkan bantuan?","acceptedAnswer":{"@type":"Answer","text":"Gunakan halaman dan fitur akun TemanLes untuk melanjutkan proses belajar atau booking. Untuk detail jadwal dan kelas, pastikan berkomunikasi dengan pengajar terkait."}}]}</script>
+
 <meta property="og:type" content="website"><meta property="og:site_name" content="TemanLes">
 <meta property="og:title" content="TemanLes — Cari Guru Privat Online & ke Rumah">
 <meta property="og:description" content="Temukan guru privat sesuai mata pelajaran, lokasi, dan budget. Pilih les online atau guru datang ke rumah bersama TemanLes.">
@@ -147,13 +148,31 @@ footer a{color:#e2e8ff}
 .auth-field input,.auth-field select{border-radius:14px!important;border:1.5px solid #e5e8f5!important}
 @media(max-width:760px){.top{height:72px}.brand-logo{height:60px}.hero{padding:54px 0 64px}.hero-grid{gap:18px}.hero-art{min-height:320px}.hero h1{font-size:43px;letter-spacing:-2px}.search-panel{border-radius:20px}.benefits{padding:30px 18px!important}.navlinks{display:none}}
 
+
+/* FAQ: accessible native disclosure widgets */
+.faq-section{padding:82px 0;background:linear-gradient(145deg,#f4f7ff 0%,#fff9f3 100%)}
+.faq-section .section-head{max-width:700px;margin:0 auto 30px;text-align:center}
+.faq-section .section-head h2{font:800 clamp(29px,4vw,42px)/1.2 "Plus Jakarta Sans";color:var(--navy);margin:12px 0}
+.faq-section .section-head h2 em{color:var(--blue);font-style:normal}
+.faq-section .section-head p{color:var(--muted);line-height:1.7}
+.faq-grid{max-width:880px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.faq-item{background:#fff;border:1px solid #e7ebf5;border-radius:17px;padding:0 18px;box-shadow:0 8px 24px rgba(16,43,82,.045);align-self:start}
+.faq-item summary{cursor:pointer;list-style:none;padding:19px 28px 19px 0;font-weight:800;color:var(--navy);font-size:14px;line-height:1.5;position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:0;top:16px;color:var(--blue);font-size:23px;font-weight:500}
+.faq-item[open] summary:after{content:"−"}
+.faq-answer{padding:0 0 19px;color:#68768d;font-size:13px;line-height:1.8}
+.faq-item:focus-within{outline:3px solid #dbe6ff;outline-offset:2px}
+.faq-bottom{max-width:880px;margin:22px auto 0;padding:18px 20px;border-radius:16px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.faq-bottom a{font-weight:800;color:var(--blue)}
+@media(max-width:680px){.faq-section{padding:58px 0}.faq-grid{grid-template-columns:1fr}.faq-bottom{align-items:flex-start;flex-direction:column}}
 </style>
 <!-- TemanLes admin route deployment refresh -->
 </head>
 <body>
 <header class="top"><div class="container nav">
 <a class="logo" href="#"><img class="brand-logo" src="/assets/temanles-logo-transparent.webp" alt="TemanLes"></a>
-<nav class="navlinks"><a href="#cara-kerja">Cara kerja</a><a href="#pelajaran">Mata pelajaran</a><a href="#guru">Cari guru</a><a href="#jadi-guru">Untuk pengajar</a><a href="/blog/">Blog</a></nav>
+<nav class="navlinks"><a href="#cara-kerja">Cara kerja</a><a href="#pelajaran">Mata pelajaran</a><a href="#guru">Cari guru</a><a href="#jadi-guru">Untuk pengajar</a><a href="#faq">FAQ</a><a href="/blog/">Blog</a></nav>
 <div class="navright"><a class="login" href="#masuk" data-action="login">Masuk</a><a class="btn btn-small" href="#daftar" data-action="register">Daftar gratis</a></div>
 </div></header>
 <main>
