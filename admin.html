@@ -13,6 +13,29 @@
     font-size: 16px !important;
   }
 }
+
+/* TEMANLES PLAYFUL BOLD ADMIN — presentation only */
+:root{--navy:#172554;--blue:#315CFF;--ink:#202B45;--line:#e8e9f4}
+body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;color:var(--ink)}
+.top{background:linear-gradient(110deg,#172554,#315cff);padding:20px 22px}
+.topin{align-items:center}
+.brand{font-size:22px;letter-spacing:-.5px}
+.wrap{padding-top:28px}
+.card,.stat{border:2px solid #fff;border-radius:20px;box-shadow:0 12px 30px #26386d0d}
+.card{padding:21px}
+.stat{background:linear-gradient(145deg,#fff,#f3f4ff)}
+.stat:nth-child(2){background:linear-gradient(145deg,#fff,#fff2e7)}
+.stat:nth-child(3){background:linear-gradient(145deg,#fff,#eaf9f2)}
+.stat strong{color:#315cff}
+.tabs button{border:1.5px solid #e7e8f4;border-radius:13px}
+.tabs button.active{background:#e9edff;color:#315cff;border-color:#cbd5ff}
+.item{border:1.5px solid #ecebfa;border-radius:17px;background:#fff}
+.btn{border-radius:12px;background:linear-gradient(135deg,#315cff,#704bff)}
+.btn.gray{background:#eef1ff;color:#315cff}
+.btn.red{background:#fff0ef;color:#c34e45}
+.pill{border-radius:20px}
+.toast{border-radius:14px;background:#172554}
+
 </style></head><body><header class="top"><div class="topin"><div class="brand"><img src="/assets/temanles-logo-transparent.webp" alt="TemanLes" style="width:auto;height:60px;max-width:180px;object-fit:contain;vertical-align:middle"> <span style="font-weight:400;font-size:12px;opacity:.75">ADMIN</span></div><button class="btn gray" id="logout">Keluar</button></div></header><main class="wrap"><div id="denied" class="card hidden"><h2>Akses admin belum tersedia</h2><p class="muted">Akun ini belum terdaftar sebagai administrator TemanLes. Hubungi superadmin untuk diberikan akses.</p><a href="/dashboard.html">Kembali ke dashboard</a></div><div id="app" class="hidden"><h1 style="color:#102b52;margin:0 0 5px">Panel administrasi</h1><p class="muted" style="margin-top:0">Kelola pengajar, pengguna, booking, dan mata pelajaran.</p><div class="stats"><div class="stat"><small>Total pengguna</small><strong id="sUsers">—</strong></div><div class="stat"><small>Pengajar</small><strong id="sTutors">—</strong></div><div class="stat"><small>Menunggu verifikasi</small><strong id="sPending">—</strong></div><div class="stat"><small>Total booking</small><strong id="sBookings">—</strong></div></div><div class="tabs"><button class="active" data-tab="tutors">Verifikasi pengajar</button><button data-tab="users">Pengguna</button><button data-tab="bookings">Booking</button><button data-tab="subjects">Mata pelajaran</button></div><section id="tutorsTab" class="card"><h2>Pengajuan pengajar</h2><div id="tutorsList" class="muted">Memuat...</div></section><section id="usersTab" class="card hidden"><h2>Daftar pengguna</h2><div id="usersList">Memuat...</div></section><section id="bookingsTab" class="card hidden"><h2>Seluruh booking</h2><div id="bookingsList">Memuat...</div></section><section id="subjectsTab" class="card hidden"><h2>Mata pelajaran</h2><div id="subjectsList">Memuat...</div></section></div></main><div class="toast" id="toast"></div>
 <script type="module">import{createClient}from'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');const $=x=>document.getElementById(x);let users=[],tutors=[],bookings=[],subjects=[];function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}function dt(s){return new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}function pill(s){return '<span class="pill '+s+'">'+({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',suspended:'Ditangguhkan',requested:'Menunggu',accepted:'Diterima',completed:'Selesai',cancelled:'Dibatalkan'}[s]||s)+'</span>'}
 async function init(){const{data:{session}}=await sb.auth.getSession();if(!session){location.href='/';return}const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){$('denied').classList.remove('hidden');return}$('app').classList.remove('hidden');await refresh()}
