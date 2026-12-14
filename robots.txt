@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /admin/
+Disallow: /admin.html
+
+Sitemap: https://temanles.pages.dev/sitemap.xml
