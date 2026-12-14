@@ -138,6 +138,7 @@ footer{border-top:1px solid var(--line);padding:27px 0;color:#8290a2;font-size:1
     <div id="authStatus" class="auth-status" role="status"></div>
     <form id="authForm">
       <div class="auth-field" id="nameField" hidden><label for="authName">Nama lengkap</label><input id="authName" autocomplete="name" placeholder="Nama kamu"></div>
+      <div class="auth-field" id="phoneField" hidden><label for="authPhone">Nomor WhatsApp aktif</label><input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890"></div>
       <div class="auth-field" id="roleField" hidden><label for="authRole">Daftar sebagai</label><select id="authRole"><option value="student">Siswa</option><option value="parent">Orang tua</option><option value="tutor">Guru / pengajar</option></select></div>
       <div class="auth-field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
       <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter"></div>
@@ -245,7 +246,7 @@ let authMode='login';
 function showAuth(mode='login',role='student'){authMode=mode;overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setAuthMode(mode);if(mode==='register')document.getElementById('authRole').value=role;statusBox.classList.remove('show');}
 function closeAuth(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');}
 function setStatus(message){statusBox.textContent=message;statusBox.classList.add('show');}
-function setAuthMode(mode){authMode=mode;const registering=mode==='register';document.getElementById('tabLogin').classList.toggle('active',!registering);document.getElementById('tabRegister').classList.toggle('active',registering);document.getElementById('nameField').hidden=!registering;document.getElementById('roleField').hidden=!registering;document.getElementById('authPassword').autocomplete=registering?'new-password':'current-password';document.getElementById('authTitle').textContent=registering?'Buat akun TemanLes':'Selamat datang kembali';document.getElementById('authSubtitle').textContent=registering?'Daftar sebagai siswa, orang tua, atau pengajar.':'Masuk untuk melanjutkan perjalanan belajarmu bersama TemanLes.';document.getElementById('authSubmit').textContent=registering?'Buat akun gratis':'Masuk ke akun';statusBox.classList.remove('show');}
+function setAuthMode(mode){authMode=mode;const registering=mode==='register';document.getElementById('tabLogin').classList.toggle('active',!registering);document.getElementById('tabRegister').classList.toggle('active',registering);document.getElementById('nameField').hidden=!registering;document.getElementById('roleField').hidden=!registering;document.getElementById('phoneField').hidden=!registering;document.getElementById('authPhone').required=registering;document.getElementById('authPassword').autocomplete=registering?'new-password':'current-password';document.getElementById('authTitle').textContent=registering?'Buat akun TemanLes':'Selamat datang kembali';document.getElementById('authSubtitle').textContent=registering?'Daftar sebagai siswa, orang tua, atau pengajar.':'Masuk untuk melanjutkan perjalanan belajarmu bersama TemanLes.';document.getElementById('authSubmit').textContent=registering?'Buat akun gratis':'Masuk ke akun';statusBox.classList.remove('show');}
 document.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();const role=el.dataset.action==='register-tutor'?'tutor':'student';showAuth(el.dataset.action==='login'?'login':'register',role)}));
 document.getElementById('tabLogin').addEventListener('click',()=>setAuthMode('login'));
 document.getElementById('tabRegister').addEventListener('click',()=>setAuthMode('register'));
@@ -257,9 +258,9 @@ form.addEventListener('submit',async e=>{
  const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;
  try{
   if(authMode==='register'){
-   const fullName=document.getElementById('authName').value.trim();const accountType=document.getElementById('authRole').value;
-   if(!fullName){setStatus('Nama lengkap wajib diisi.');return}
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,account_type:accountType},emailRedirectTo:'https://temanles.pages.dev'}});
+   const fullName=document.getElementById('authName').value.trim();const accountType=document.getElementById('authRole').value;const phone=document.getElementById('authPhone').value.trim();const phoneDigits=phone.replace(/[^0-9]/g,'');
+   if(!fullName){setStatus('Nama lengkap wajib diisi.');return}if(phoneDigits.length<9||phoneDigits.length>15){setStatus('Masukkan nomor WhatsApp yang valid (9–15 digit).');return}
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,phone:phone,account_type:accountType},emailRedirectTo:'https://temanles.pages.dev'}});
    if(error)throw error;
    if(data.session){setStatus('Akun berhasil dibuat dan kamu sudah masuk.');await updateAccountUI(data.session.user);}
    else setStatus('Pendaftaran berhasil. Silakan cek email untuk konfirmasi akun sebelum masuk.');
