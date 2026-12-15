@@ -85,7 +85,21 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
     <div class="stat"><small>Permintaan payout</small><strong id="finPendingPayout">0</strong></div>
     <div class="stat"><small>Saldo pembayaran belum settlement</small><strong id="finUnsettled">Rp0</strong></div>
   </div>
-  <div class="item"><h3>Pengaturan komisi</h3><p>Promo guru baru 10% selama 90 hari sejak disetujui dan aktif. Setelah itu komisi standar 15%.</p><div class="actions"><span class="pill approved">Promo 10% / 90 hari</span><span class="pill">Standar 15%</span></div></div>
+  <div class="item">
+  <h3>Pengaturan komisi</h3>
+  <p>Atur sendiri persentase komisi TemanLes. Sistem akan otomatis menghitung potongan platform dan pendapatan bersih guru dari setiap pembayaran.</p>
+  <form id="commissionSettingsForm">
+    <label for="commissionPercent">Persentase komisi platform (%)</label>
+    <input class="login-field" id="commissionPercent" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="15" required>
+    <small class="muted">Masukkan angka persentase saja. Contoh: isi 15 untuk komisi 15%, atau 12,5 untuk komisi 12,5%.</small>
+    <div id="commissionPreview" class="slide-help" style="margin-top:12px">Contoh perhitungan untuk pembayaran Rp100.000 akan muncul di sini.</div>
+    <div class="actions">
+      <button class="btn" type="submit" id="commissionSaveBtn">Simpan persentase komisi</button>
+      <span id="commissionSettingsStatus" class="muted" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+  <p class="muted" style="font-size:11px;margin-top:10px">Persentase baru berlaku untuk pembayaran yang dibuat setelah pengaturan disimpan. Transaksi yang sudah memiliki perhitungan tetap menyimpan persentase saat order dibuat agar riwayat tidak berubah.</p>
+</div>
   <div class="item"><h3>Catat pengeluaran operasional</h3><form id="financeExpenseForm">
 <div class="item" style="background:#f5f8ff;border:1px solid #dce6ff;margin:0 0 16px;padding:15px;border-radius:14px">
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -165,13 +179,17 @@ const rupiah=v=>'Rp'+Number(v||0).toLocaleString('id-ID',{maximumFractionDigits:
 const sumRows=(rows,key)=>rows.reduce((a,x)=>a+Number(x[key]||0),0);
 async function loadFinance(){
   const ids=['financePayments','financePayouts','financeExpenseList'];ids.forEach(id=>$(id).textContent='Memuat...');
-  const [pr,er,wr,ur]=await Promise.all([
+  const [pr,er,wr,ur,sr]=await Promise.all([
     sb.from('finance_payments').select('*').order('created_at',{ascending:false}).limit(300),
     sb.from('finance_expenses').select('*').order('expense_date',{ascending:false}).limit(300),
     sb.from('tutor_payouts').select('*').order('requested_at',{ascending:false}).limit(300),
-    sb.from('profiles').select('id,full_name')
+    sb.from('profiles').select('id,full_name'),
+    sb.from('finance_settings').select('standard_commission_rate').eq('id',true).maybeSingle()
   ]);
-  for(const r of [pr,er,wr,ur])if(r.error){ids.forEach(id=>$(id).textContent='Gagal memuat: '+r.error.message);return}
+  for(const r of [pr,er,wr,ur,sr])if(r.error){ids.forEach(id=>$(id).textContent='Gagal memuat: '+r.error.message);return}
+  const currentRate=Number(sr.data?.standard_commission_rate??0.15);
+  $('commissionPercent').value=(currentRate*100).toFixed(2).replace(/\\.?0+$/,'');
+  updateCommissionPreview();
   const payments=pr.data||[],expenses=er.data||[],payouts=wr.data||[],people=new Map((ur.data||[]).map(x=>[x.id,x.full_name||'Pengguna']));
   const paid=payments.filter(x=>x.status==='paid');
   const gross=sumRows(paid,'gross_amount'),commission=sumRows(paid,'commission_amount'),gateway=sumRows(paid,'gateway_fee'),tutorEarned=sumRows(paid,'tutor_net_amount');
@@ -182,6 +200,37 @@ async function loadFinance(){
   $('financePayouts').innerHTML=payouts.length?payouts.map(x=>'<article class="item"><b>'+esc(people.get(x.tutor_user_id)||'Guru')+'</b><p>'+rupiah(x.amount)+' · '+esc(x.bank_name||'Bank belum dicatat')+' · '+esc(x.account_number_masked||'')+'</p><p>'+dt(x.requested_at)+' · '+pill(x.status)+'</p>'+(x.status==='requested'||x.status==='approved'?'<div class="actions"><button class="btn" data-payout-paid="'+x.id+'">Tandai sudah ditransfer</button><button class="btn red" data-payout-reject="'+x.id+'">Tolak</button></div>':'<p>Referensi: '+esc(x.transfer_reference||'-')+'</p>')+'</article>').join(''):'<div class="empty">Belum ada permintaan pencairan guru.</div>';
   $('financeExpenseList').innerHTML=expenses.length?expenses.map(x=>'<article class="item"><b>'+esc(x.description)+'</b><p>'+dt(x.expense_date)+' · '+esc(x.category)+' · '+rupiah(x.amount)+'</p><p>'+esc(x.vendor||'')+' '+esc(x.reference||'')+'</p></article>').join(''):'<div class="empty">Belum ada pengeluaran operasional.</div>';
 }
+function updateCommissionPreview(){
+ const value=$('commissionPercent').value;
+ const pct=Number(value);
+ if(value===''||!Number.isFinite(pct)||pct<0||pct>100){
+  $('commissionPreview').textContent='Masukkan persentase antara 0 sampai 100 untuk melihat simulasi pembagian.';
+  return;
+ }
+ const gross=100000,commission=Math.round(gross*pct/100*100)/100,tutor=Math.max(0,gross-commission);
+ $('commissionPreview').innerHTML='<b>Simulasi pembayaran Rp100.000</b><br>Komisi TemanLes ('+pct.toLocaleString('id-ID')+'%): <b>'+rupiah(commission)+'</b><br>Hak pendapatan guru: <b>'+rupiah(tutor)+'</b>';
+}
+$('commissionPercent').addEventListener('input',updateCommissionPreview);
+$('commissionSettingsForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const percent=Number($('commissionPercent').value);
+ if(!Number.isFinite(percent)||percent<0||percent>100){toast('Persentase harus di antara 0 sampai 100.');return}
+ const button=$('commissionSaveBtn'),status=$('commissionSettingsStatus');
+ button.disabled=true;button.textContent='Menyimpan...';status.textContent='';
+ try{
+  const rate=percent/100;
+  const{error}=await sb.from('finance_settings').update({
+   standard_commission_rate:rate,
+   promo_commission_rate:rate,
+   updated_at:new Date().toISOString()
+  }).eq('id',true).select('standard_commission_rate').single();
+  if(error)throw error;
+  status.textContent='Tersimpan: '+percent.toLocaleString('id-ID')+'%.';
+  toast('Persentase komisi berhasil diperbarui.');
+  await loadFinance();
+ }catch(err){status.textContent='Gagal menyimpan: '+(err.message||'Terjadi kesalahan.');toast(status.textContent)}
+ finally{button.disabled=false;button.textContent='Simpan persentase komisi'}
+});
 $('financeRefresh').addEventListener('click',loadFinance);
 function formatExpenseDate(iso){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return '';
