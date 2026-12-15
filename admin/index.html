@@ -80,7 +80,18 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
     <div class="stat"><small>Saldo pembayaran belum settlement</small><strong id="finUnsettled">Rp0</strong></div>
   </div>
   <div class="item"><h3>Pengaturan komisi</h3><p>Promo guru baru 10% selama 90 hari sejak disetujui dan aktif. Setelah itu komisi standar 15%.</p><div class="actions"><span class="pill approved">Promo 10% / 90 hari</span><span class="pill">Standar 15%</span></div></div>
-  <div class="item"><h3>Catat pengeluaran operasional</h3><form id="financeExpenseForm"><label>Tanggal</label><input class="login-field" id="expenseDate" type="date" required><label>Kategori</label><select class="login-field" id="expenseCategory"><option>Marketing</option><option>Operasional</option><option>Teknologi & hosting</option><option>Gaji & honor</option><option>Administrasi</option><option>Lainnya</option></select><label>Keterangan</label><input class="login-field" id="expenseDescription" required placeholder="Contoh: Iklan Instagram"><label>Nominal (Rp)</label><input class="login-field" id="expenseAmount" type="number" min="1" step="1" required placeholder="150000"><label>Penerima/vendor (opsional)</label><input class="login-field" id="expenseVendor" placeholder="Nama vendor"><label>Referensi (opsional)</label><input class="login-field" id="expenseReference" placeholder="Nomor invoice / bukti"><button class="btn" type="submit" id="expenseSave">Simpan pengeluaran</button></form></div>
+  <div class="item"><h3>Catat pengeluaran operasional</h3><form id="financeExpenseForm">
+<div class="item" style="background:#f5f8ff;border:1px solid #dce6ff;margin:0 0 16px;padding:15px;border-radius:14px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="font-size:25px">✨</div>
+    <div style="flex:1;min-width:190px"><strong>Scan AI bukti pengeluaran</strong><p class="muted" style="margin:4px 0 0">Foto atau unggah nota, struk, dan invoice. AI akan membaca lalu mengisi formulir di bawah.</p></div>
+    <input id="expenseScanFile" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+    <button class="btn gray" type="button" id="expenseScanBtn">📷 Scan nota dengan AI</button>
+  </div>
+  <div id="expenseScanStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px"></div>
+  <img id="expenseScanPreview" alt="Pratinjau bukti pengeluaran" hidden style="display:none;max-width:190px;max-height:240px;object-fit:contain;margin-top:10px;border-radius:10px;border:1px solid #dbe3ef">
+</div>
+<label>Tanggal</label><input class="login-field" id="expenseDate" type="date" required><label>Kategori</label><select class="login-field" id="expenseCategory"><option>Marketing</option><option>Operasional</option><option>Teknologi & hosting</option><option>Gaji & honor</option><option>Administrasi</option><option>Lainnya</option></select><label>Keterangan</label><input class="login-field" id="expenseDescription" required placeholder="Contoh: Iklan Instagram"><label>Nominal (Rp)</label><input class="login-field" id="expenseAmount" type="number" min="1" step="1" required placeholder="150000"><label>Penerima/vendor (opsional)</label><input class="login-field" id="expenseVendor" placeholder="Nama vendor"><label>Referensi (opsional)</label><input class="login-field" id="expenseReference" placeholder="Nomor invoice / bukti"><button class="btn" type="submit" id="expenseSave">Simpan pengeluaran</button></form></div>
   <div class="item"><h3>Riwayat pembayaran murid</h3><div id="financePayments" class="muted">Memuat...</div></div>
   <div class="item"><h3>Permintaan pencairan guru</h3><div id="financePayouts" class="muted">Memuat...</div></div>
   <div class="item"><h3>Pengeluaran operasional</h3><div id="financeExpenseList" class="muted">Memuat...</div></div>
@@ -161,6 +172,45 @@ async function loadFinance(){
 }
 $('financeRefresh').addEventListener('click',loadFinance);
 $('expenseDate').value=new Date().toISOString().slice(0,10);
+const expenseScanFile=$('expenseScanFile'),expenseScanBtn=$('expenseScanBtn'),expenseScanStatus=$('expenseScanStatus'),expenseScanPreview=$('expenseScanPreview');
+expenseScanBtn.addEventListener('click',()=>expenseScanFile.click());
+expenseScanFile.addEventListener('change',async()=>{
+ const file=expenseScanFile.files&&expenseScanFile.files[0];if(!file)return;
+ const allowed=['image/jpeg','image/png','image/webp'];
+ if(!allowed.includes(file.type)){toast('Gunakan foto JPG, PNG, atau WebP.');expenseScanFile.value='';return}
+ if(file.size>12*1024*1024){toast('Ukuran foto maksimal 12 MB.');expenseScanFile.value='';return}
+ expenseScanBtn.disabled=true;expenseScanBtn.textContent='Membaca nota...';expenseScanStatus.textContent='Menyiapkan gambar untuk AI...';
+ try{
+  const bitmap=await createImageBitmap(file),maxSide=2200,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Browser tidak dapat memproses gambar.');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal memproses foto.')),'image/jpeg',0.9));
+  if(blob.size>5*1024*1024)throw new Error('Foto masih terlalu besar setelah dikompres. Coba foto ulang dengan resolusi lebih rendah.');
+  const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Gagal membaca file foto.'));reader.readAsDataURL(blob)});
+  const previewUrl=URL.createObjectURL(blob);expenseScanPreview.src=previewUrl;expenseScanPreview.hidden=false;expenseScanPreview.style.display='block';
+  expenseScanStatus.textContent='AI sedang membaca tanggal, nominal, vendor, dan detail nota...';
+  const{data,error}=await sb.functions.invoke('scan-expense',{body:{image_base64:base64,mime_type:'image/jpeg'}});
+  if(error){
+   let detail=error.message||'Gagal memindai nota.';
+   try{if(error.context){const payload=await error.context.clone().json();if(payload.error)detail=payload.error}}catch(_){}
+   throw new Error(detail);
+  }
+  if(!data||!data.ok)throw new Error(data?.error||'AI tidak dapat membaca bukti ini.');
+  if(!data.document_found){
+   expenseScanStatus.textContent=data.notes?.[0]||'Bukti belum dapat dikenali sebagai nota atau invoice pengeluaran. Coba foto ulang dengan lebih jelas.';
+   return;
+  }
+  const setIf=(id,value)=>{if(value!==null&&value!==undefined&&String(value).trim()!=='')$(id).value=String(value)};
+  setIf('expenseDate',data.expense_date);setIf('expenseDescription',data.description);setIf('expenseAmount',data.amount);setIf('expenseVendor',data.vendor);setIf('expenseReference',data.reference);
+  if(data.category&&Array.from($('expenseCategory').options).some(o=>o.value===data.category))$('expenseCategory').value=data.category;
+  const pct=Number.isFinite(Number(data.confidence))?Math.round(Number(data.confidence)*100):null;
+  const note=(data.notes||[]).filter(Boolean).join(' ');
+  expenseScanStatus.textContent='✓ Data berhasil dibaca'+(pct!==null?' (keyakinan AI '+pct+'%)':'')+'. Periksa kembali semua isian sebelum klik Simpan.'+(note?' '+note:'');
+  toast('AI berhasil mengisi form pengeluaran. Periksa sebelum disimpan.');
+ }catch(err){expenseScanStatus.textContent='Scan gagal: '+(err.message||'Terjadi kesalahan.');toast('Scan AI gagal: '+(err.message||'Terjadi kesalahan.'))}
+ finally{expenseScanBtn.disabled=false;expenseScanBtn.textContent='📷 Scan nota dengan AI';expenseScanFile.value=''}
+});
 $('financeExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('expenseSave');btn.disabled=true;try{const{error}=await sb.from('finance_expenses').insert({expense_date:$('expenseDate').value,category:$('expenseCategory').value,description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value),vendor:$('expenseVendor').value.trim()||null,reference:$('expenseReference').value.trim()||null});if(error)throw error;e.target.reset();$('expenseDate').value=new Date().toISOString().slice(0,10);toast('Pengeluaran berhasil dicatat.');await loadFinance()}catch(err){toast('Gagal menyimpan: '+err.message)}finally{btn.disabled=false}});
 document.addEventListener('click',async e=>{const paid=e.target.closest('[data-payout-paid]'),reject=e.target.closest('[data-payout-reject]');if(paid){const ref=prompt('Masukkan nomor referensi transfer bank:');if(!ref)return;const{error}=await sb.from('tutor_payouts').update({status:'paid',processed_at:new Date().toISOString(),processed_by:(await sb.auth.getUser()).data.user?.id,transfer_reference:ref.trim()}).eq('id',paid.dataset.payoutPaid);if(error)toast(error.message);else{toast('Pencairan ditandai sudah ditransfer.');await loadFinance()}}if(reject){const note=prompt('Alasan penolakan:');if(!note)return;const{error}=await sb.from('tutor_payouts').update({status:'rejected',admin_note:note,processed_at:new Date().toISOString(),processed_by:(await sb.auth.getUser()).data.user?.id}).eq('id',reject.dataset.payoutReject);if(error)toast(error.message);else{toast('Permintaan pencairan ditolak.');await loadFinance()}}});
 
