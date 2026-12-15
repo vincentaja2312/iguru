@@ -188,7 +188,7 @@ async function loadFinance(){
   ]);
   for(const r of [pr,er,wr,ur,sr])if(r.error){ids.forEach(id=>$(id).textContent='Gagal memuat: '+r.error.message);return}
   const currentRate=Number(sr.data?.standard_commission_rate??0.15);
-  $('commissionPercent').value=(currentRate*100).toFixed(2).replace(/\\.?0+$/,'');
+  $('commissionPercent').value=Number((currentRate*100).toFixed(2)).toString();
   updateCommissionPreview();
   const payments=pr.data||[],expenses=er.data||[],payouts=wr.data||[],people=new Map((ur.data||[]).map(x=>[x.id,x.full_name||'Pengguna']));
   const paid=payments.filter(x=>x.status==='paid');
