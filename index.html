@@ -167,6 +167,37 @@ footer a{color:#e2e8ff}
 .faq-bottom{max-width:880px;margin:22px auto 0;padding:18px 20px;border-radius:16px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .faq-bottom a{font-weight:800;color:var(--blue)}
 @media(max-width:680px){.faq-section{padding:58px 0}.faq-grid{grid-template-columns:1fr}.faq-bottom{align-items:flex-start;flex-direction:column}}
+
+/* Homepage hero carousel */
+.hero-carousel-section{padding:70px 0 76px!important;position:relative;overflow:hidden}
+.hero-carousel{position:relative}
+.hero-slide{display:none;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center;min-height:410px}
+.hero-slide.is-active{display:grid;animation:heroSlideEnter .55s ease both}
+.hero-copy-wrap{min-width:0;position:relative;z-index:1}
+.hero-copy-wrap h1{font:800 clamp(39px,5.1vw,64px)/1.08 "Plus Jakarta Sans";letter-spacing:-2.8px;color:#172554;margin:22px 0 18px}
+.hero-copy-wrap h1 em{font-style:normal;color:#ff704d}
+.hero-copy-wrap .hero-copy{max-width:540px}
+.hero-visual{position:relative;min-height:390px;isolation:isolate}
+.hero-photo{display:block;width:100%;height:390px;object-fit:cover;object-position:center;border-radius:34px;border:5px solid #fff;box-shadow:0 28px 65px rgba(35,49,100,.18)}
+.hero-visual:after{content:"";position:absolute;inset:0;border-radius:34px;background:linear-gradient(180deg,rgba(20,34,75,.02),rgba(20,34,75,.13));pointer-events:none}
+.hero-visual-tag{position:absolute;z-index:2;display:flex;align-items:center;gap:10px;padding:13px 16px;border:2px solid #fff;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 14px 35px rgba(35,49,100,.16);backdrop-filter:blur(10px)}
+.hero-visual-tag>span:first-child{font-size:23px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff0e7}
+.hero-visual-tag strong{display:block;font:800 12px "Plus Jakarta Sans";color:#172554}
+.hero-visual-tag small{display:block;font-size:10px;color:#78839b;margin-top:3px}
+.tag-top{top:22px;left:-22px}.tag-bottom{bottom:22px;right:-18px}
+.hero-visual-tag .tag-check{background:#e3f8ed!important;color:#12a879;font-size:20px;font-weight:900}
+.hero-slider-controls{display:flex;align-items:center;justify-content:center;gap:13px;margin:18px auto 0}
+.hero-arrow{width:38px;height:38px;border:1px solid #e3e7f3;border-radius:13px;background:#fff;color:#24365f;font-size:25px;line-height:1;cursor:pointer;box-shadow:0 5px 15px rgba(38,56,109,.08);transition:.2s}
+.hero-arrow:hover{background:#315cff;color:#fff;border-color:#315cff;transform:translateY(-2px)}
+.hero-dots{display:flex;align-items:center;gap:8px}
+.hero-dot{width:9px;height:9px;border:0;border-radius:20px;background:#cbd3e8;padding:0;cursor:pointer;transition:width .25s,background .25s}
+.hero-dot.is-active{width:26px;background:#315cff}
+.hero-slide-count{font-size:10px;letter-spacing:1px;font-weight:900;color:#8590a8;margin-left:4px}
+@keyframes heroSlideEnter{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.hero-carousel-section{padding:54px 0 66px!important}.hero-slide{grid-template-columns:1fr;gap:24px;min-height:0}.hero-copy-wrap h1{font-size:clamp(38px,7vw,54px);letter-spacing:-2px}.hero-visual{min-height:320px;margin:0 12px}.hero-photo{height:320px}.tag-top{left:-12px}.tag-bottom{right:-10px}}
+@media(max-width:560px){.hero-carousel-section{padding:42px 0 56px!important}.hero-slide{gap:19px}.hero-copy-wrap h1{font-size:clamp(35px,10vw,44px);letter-spacing:-1.8px;margin:18px 0 13px}.hero-copy-wrap .hero-copy{font-size:14px;line-height:1.7}.hero-visual{min-height:235px;margin:0 5px}.hero-photo{height:235px;border-radius:25px;border-width:4px}.hero-visual:after{border-radius:25px}.hero-visual-tag{padding:9px 11px;border-radius:14px;gap:7px}.hero-visual-tag>span:first-child{width:30px;height:30px;font-size:18px}.hero-visual-tag strong{font-size:10px}.hero-visual-tag small{font-size:9px}.tag-top{top:12px;left:-5px}.tag-bottom{bottom:12px;right:-5px}.hero-slider-controls{margin-top:15px}}
+@media(prefers-reduced-motion:reduce){.hero-slide.is-active{animation:none}.hero-arrow,.hero-dot{transition:none}}
+
 </style>
 <!-- TemanLes admin route deployment refresh -->
 </head>
@@ -177,20 +208,36 @@ footer a{color:#e2e8ff}
 <div class="navright"><a class="login" href="#masuk" data-action="login">Masuk</a><a class="btn btn-small" href="#daftar" data-action="register">Daftar gratis</a></div>
 </div></header>
 <main>
-<section class="hero"><div class="container hero-grid">
-<div><span class="eyebrow"><i></i> TEMUKAN GURU PRIVAT ANDALANMU</span>
-<h1>Les Privat Online untuk <em>SD, SMP & SMA</em></h1>
-<p class="hero-copy">Temukan guru les privat online untuk membantu siswa memahami pelajaran sekolah, meningkatkan nilai, dan lebih percaya diri belajar. Pilih mata pelajaran dan jenjang yang sesuai, lalu atur jadwal bersama pengajar.</p>
-<div class="hero-buttons"><a class="btn" href="#cari">Cari les privat online <span>→</span></a><a class="btn btn-outline" href="/daftar-pengajar/">Daftar jadi pengajar</a></div>
-<div class="micro-proof"><span class="proof-stars">★★★★★</span><span>Belajar personal, sesuai kebutuhan dan ritmemu.</span></div>
-</div>
-<div class="hero-art"><div class="float-spark">✦</div><div class="art-float float-top"><strong>Les privat online</strong>Belajar dari rumah</div>
-<div class="art-panel"><div class="art-head"><b>Temukan pengajar terbaik</b><span class="pill">● Pilihan belajar</span></div>
-<div class="mini-tutor"><div class="face">👩🏻‍🏫</div><div class="person"><b>Guru Matematika</b><small>SMP · SMA · UTBK</small></div><span class="stars">★ 4.9</span></div>
-<div class="mini-tutor"><div class="face">👨🏻‍🏫</div><div class="person"><b>Guru Bahasa Inggris</b><small>Conversation · TOEFL</small></div><span class="stars">★ 5.0</span></div>
-<div class="mini-tutor"><div class="face">👩🏽‍🏫</div><div class="person"><b>Guru IPA & Fisika</b><small>SMP · SMA</small></div><span class="stars">★ 4.8</span></div></div>
-<div class="art-float float-bottom"><strong>Progres lebih terarah</strong>Mulai dari satu sesi belajar</div></div>
-</div></section>
+<section class="hero hero-carousel-section" aria-label="Temukan layanan TemanLes">
+<div class="container"><div class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Informasi utama TemanLes">
+<article class="hero-grid hero-slide is-active" data-hero-slide aria-roledescription="slide" aria-label="1 dari 3">
+<div class="hero-copy-wrap"><span class="eyebrow"><i></i> TEMUKAN GURU PRIVAT ANDALANMU</span>
+<h1>Belajar Lebih Mudah, <em>Raih Prestasi Lebih Tinggi!</em></h1>
+<p class="hero-copy">Temukan guru privat yang tepat untuk kebutuhan belajarmu. Pilih mata pelajaran, jenjang, dan metode belajar yang paling nyaman.</p>
+<div class="hero-buttons"><a class="btn" href="#cari">Cari guru sekarang <span>→</span></a><a class="btn btn-outline" href="#guru">Jelajahi pengajar</a></div>
+<div class="micro-proof"><span class="proof-stars">★★★★★</span><span>Belajar personal, sesuai kebutuhan dan ritmemu.</span></div></div>
+<div class="hero-visual"><img class="hero-photo" src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Siswa sedang belajar dan mencatat pelajaran" fetchpriority="high">
+<div class="hero-visual-tag tag-top"><span>📚</span><div><strong>Belajar terarah</strong><small>Mulai dari kebutuhanmu</small></div></div><div class="hero-visual-tag tag-bottom"><span class="tag-check">✓</span><div><strong>Guru yang sesuai</strong><small>Temukan teman belajarmu</small></div></div></div></article>
+<article class="hero-grid hero-slide" data-hero-slide aria-roledescription="slide" aria-label="2 dari 3" aria-hidden="true">
+<div class="hero-copy-wrap"><span class="eyebrow"><i></i> PENGALAMAN BELAJAR YANG LEBIH PERSONAL</span>
+<h1>Satu Pendamping Tepat, <em>Lebih Percaya Diri Belajar.</em></h1>
+<p class="hero-copy">Pahami pelajaran dengan ritme sendiri, diskusikan hal yang belum dimengerti, dan susun jadwal bersama pengajar pilihanmu.</p>
+<div class="hero-buttons"><a class="btn" href="#cari">Temukan pengajar <span>→</span></a><a class="btn btn-outline" href="#cara-kerja">Lihat cara kerja</a></div>
+<div class="micro-proof"><span class="proof-stars">✦</span><span>Online atau guru datang ke rumah, sesuai ketersediaan.</span></div></div>
+<div class="hero-visual"><img class="hero-photo" src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Suasana belajar di ruang kelas dengan pendampingan guru" loading="lazy">
+<div class="hero-visual-tag tag-top"><span>🎯</span><div><strong>Sesuai targetmu</strong><small>Belajar lebih fokus</small></div></div><div class="hero-visual-tag tag-bottom"><span class="tag-check">✓</span><div><strong>Atur waktu belajar</strong><small>Lebih fleksibel</small></div></div></div></article>
+<article class="hero-grid hero-slide" data-hero-slide aria-roledescription="slide" aria-label="3 dari 3" aria-hidden="true">
+<div class="hero-copy-wrap"><span class="eyebrow"><i></i> BERGABUNG BERSAMA TEMANLES</span>
+<h1>Punya Keahlian Mengajar? <em>Jadilah Guru TemanLes.</em></h1>
+<p class="hero-copy">Bagikan ilmu, bantu siswa berkembang, dan bangun pengalaman mengajar bersama komunitas TemanLes.</p>
+<div class="hero-buttons"><a class="btn" href="/daftar-pengajar/">Daftar jadi pengajar <span>→</span></a><a class="btn btn-outline" href="#cara-kerja">Kenali TemanLes</a></div>
+<div class="micro-proof"><span class="proof-stars">✦</span><span>Profil pengajar ditinjau sebelum ditampilkan.</span></div></div>
+<div class="hero-visual"><img class="hero-photo" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Kelompok pelajar dan pengajar berdiskusi bersama" loading="lazy">
+<div class="hero-visual-tag tag-top"><span>👩🏻‍🏫</span><div><strong>Bagikan keahlianmu</strong><small>Jadi bagian dari TemanLes</small></div></div><div class="hero-visual-tag tag-bottom"><span class="tag-check">✓</span><div><strong>Bantu siswa bertumbuh</strong><small>Ilmu yang berdampak</small></div></div></div></article>
+<div class="hero-slider-controls" aria-label="Kontrol slide"><button class="hero-arrow" type="button" id="heroPrev" aria-label="Slide sebelumnya">‹</button><div class="hero-dots">
+<button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Tampilkan slide 1" aria-pressed="true"></button><button class="hero-dot" type="button" data-hero-dot="1" aria-label="Tampilkan slide 2" aria-pressed="false"></button><button class="hero-dot" type="button" data-hero-dot="2" aria-label="Tampilkan slide 3" aria-pressed="false"></button></div>
+<button class="hero-arrow" type="button" id="heroNext" aria-label="Slide berikutnya">›</button><span class="hero-slide-count" id="heroSlideCount" aria-live="polite">01 / 03</span></div>
+</div></div></section>
 <div class="container search-wrap" id="cari"><form class="search-panel" id="searchForm">
 <div class="field"><label for="subject">Mata pelajaran</label><select id="subject"><option value="">Pilih pelajaran</option><option>Matematika</option><option>Bahasa Inggris</option><option>Fisika</option><option>Kimia</option><option>Biologi</option><option>Bahasa Indonesia</option><option>Mengaji</option><option>Musik</option><option>Coding</option><option>Calistung</option></select></div>
 <div class="field"><label for="mode">Metode belajar</label><select id="mode"><option value="">Semua metode</option><option value="online">Online</option><option value="home_visit">Guru datang ke rumah</option></select></div>
@@ -395,7 +442,7 @@ supabase.auth.onAuthStateChange((_event,session)=>{if(!session)updateAccountUI(n
 (function(){
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const groups=[
-    ['.hero-grid','from-left'],
+    ['.hero-carousel','from-left'],
     ['.search-panel',''],
     ['.section-head',''],
     ['.benefit',''],
@@ -432,6 +479,27 @@ supabase.auth.onAuthStateChange((_event,session)=>{if(!session)updateAccountUI(n
       child.style.transitionDelay=(Math.min(index,5)*85)+'ms';
     });
   });
+})();
+</script>
+
+<script>
+/* TemanLes homepage carousel: manual controls, keyboard-friendly and reduced-motion aware. */
+(function(){
+ const root=document.getElementById('heroCarousel');if(!root)return;
+ const slides=[...root.querySelectorAll('[data-hero-slide]')],dots=[...root.querySelectorAll('[data-hero-dot]')];
+ const count=document.getElementById('heroSlideCount'),prev=document.getElementById('heroPrev'),next=document.getElementById('heroNext');
+ if(slides.length!==3||dots.length!==3||!prev||!next)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let active=0,timer=null,touchStartX=0;
+ function render(index){active=(index+slides.length)%slides.length;slides.forEach((s,i)=>{const on=i===active;s.classList.toggle('is-active',on);s.setAttribute('aria-hidden',on?'false':'true')});dots.forEach((d,i)=>{const on=i===active;d.classList.toggle('is-active',on);d.setAttribute('aria-pressed',on?'true':'false')});if(count)count.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')}
+ function stop(){if(timer){clearInterval(timer);timer=null}}
+ function start(){stop();if(reduced||document.hidden)return;timer=setInterval(()=>render(active+1),6000)}
+ function change(i){render(i);start()}
+ prev.addEventListener('click',()=>change(active-1));next.addEventListener('click',()=>change(active+1));dots.forEach((d,i)=>d.addEventListener('click',()=>change(i)));
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))start()});
+ root.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
+ root.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>55)change(active+(delta<0?1:-1))},{passive:true});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());render(0);start();
 })();
 </script>
 
