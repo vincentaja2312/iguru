@@ -37,6 +37,12 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 .pill{border-radius:20px}
 .toast{border-radius:14px;background:#172554}
 
+/* Mobile-friendly Indonesian expense date field */
+.expense-date-wrap{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;position:relative}
+.expense-date-wrap .expense-date-text{min-width:0;height:52px;margin:8px 0 14px;padding:13px 14px;font-size:16px!important;letter-spacing:.02em}
+.expense-date-button{width:52px;height:52px;padding:0;display:flex;align-items:center;justify-content:center;margin:8px 0 14px;font-size:19px}
+.expense-date-native{position:absolute;right:0;top:8px;width:52px;height:52px;opacity:0;pointer-events:none}
+@media(max-width:650px){.expense-date-wrap{grid-template-columns:minmax(0,1fr) 52px}.expense-date-wrap .expense-date-text{width:100%;font-size:16px!important}}
 /* Homepage slide manager */
 .slide-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .slide-field label{display:block;font-weight:700;font-size:12px;color:#53647a;margin:0 0 6px}
@@ -91,7 +97,13 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
   <div id="expenseScanStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px"></div>
   <img id="expenseScanPreview" alt="Pratinjau bukti pengeluaran" hidden style="display:none;max-width:190px;max-height:240px;object-fit:contain;margin-top:10px;border-radius:10px;border:1px solid #dbe3ef">
 </div>
-<label>Tanggal</label><input class="login-field" id="expenseDate" type="date" required><label>Kategori</label><select class="login-field" id="expenseCategory"><option>Marketing</option><option>Operasional</option><option>Teknologi & hosting</option><option>Gaji & honor</option><option>Administrasi</option><option>Lainnya</option></select><label>Keterangan</label><input class="login-field" id="expenseDescription" required placeholder="Contoh: Iklan Instagram"><label>Nominal (Rp)</label><input class="login-field" id="expenseAmount" type="number" min="1" step="1" required placeholder="150000"><label>Penerima/vendor (opsional)</label><input class="login-field" id="expenseVendor" placeholder="Nama vendor"><label>Referensi (opsional)</label><input class="login-field" id="expenseReference" placeholder="Nomor invoice / bukti"><button class="btn" type="submit" id="expenseSave">Simpan pengeluaran</button></form></div>
+<label for="expenseDate">Tanggal</label>
+<div class="expense-date-wrap">
+  <input class="login-field expense-date-text" id="expenseDate" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD/MM/YYYY" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/[0-9]{4}" aria-describedby="expenseDateHint" required>
+  <button class="btn gray expense-date-button" type="button" id="expenseDatePickBtn" aria-label="Pilih tanggal dari kalender">📅</button>
+  <input id="expenseDatePicker" class="expense-date-native" type="date" tabindex="-1" aria-label="Kalender tanggal">
+</div>
+<small id="expenseDateHint" class="muted" style="display:block;margin:-7px 0 12px">Format tanggal: DD/MM/YYYY</small><label>Kategori</label><select class="login-field" id="expenseCategory"><option>Marketing</option><option>Operasional</option><option>Teknologi & hosting</option><option>Gaji & honor</option><option>Administrasi</option><option>Lainnya</option></select><label>Keterangan</label><input class="login-field" id="expenseDescription" required placeholder="Contoh: Iklan Instagram"><label>Nominal (Rp)</label><input class="login-field" id="expenseAmount" type="number" min="1" step="1" required placeholder="150000"><label>Penerima/vendor (opsional)</label><input class="login-field" id="expenseVendor" placeholder="Nama vendor"><label>Referensi (opsional)</label><input class="login-field" id="expenseReference" placeholder="Nomor invoice / bukti"><button class="btn" type="submit" id="expenseSave">Simpan pengeluaran</button></form></div>
   <div class="item"><h3>Riwayat pembayaran murid</h3><div id="financePayments" class="muted">Memuat...</div></div>
   <div class="item"><h3>Permintaan pencairan guru</h3><div id="financePayouts" class="muted">Memuat...</div></div>
   <div class="item"><h3>Pengeluaran operasional</h3><div id="financeExpenseList" class="muted">Memuat...</div></div>
@@ -171,7 +183,35 @@ async function loadFinance(){
   $('financeExpenseList').innerHTML=expenses.length?expenses.map(x=>'<article class="item"><b>'+esc(x.description)+'</b><p>'+dt(x.expense_date)+' · '+esc(x.category)+' · '+rupiah(x.amount)+'</p><p>'+esc(x.vendor||'')+' '+esc(x.reference||'')+'</p></article>').join(''):'<div class="empty">Belum ada pengeluaran operasional.</div>';
 }
 $('financeRefresh').addEventListener('click',loadFinance);
-$('expenseDate').value=new Date().toISOString().slice(0,10);
+function formatExpenseDate(iso){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||'')))return '';
+ const [y,m,d]=String(iso).split('-');return d+'/'+m+'/'+y;
+}
+function parseExpenseDate(value){
+ const match=String(value||'').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(!match)return null;
+ const day=Number(match[1]),month=Number(match[2]),year=Number(match[3]);
+ const date=new Date(Date.UTC(year,month-1,day));
+ if(date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return null;
+ return String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+}
+function setExpenseDate(iso){
+ $('expenseDate').value=formatExpenseDate(iso);
+ $('expenseDatePicker').value=/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))?String(iso):'';
+ $('expenseDate').setCustomValidity('');
+}
+function todayJakartaIso(){return new Date(Date.now()+7*60*60*1000).toISOString().slice(0,10)}
+$('expenseDate').addEventListener('input',()=>{
+ const iso=parseExpenseDate($('expenseDate').value);
+ $('expenseDatePicker').value=iso||'';
+ $('expenseDate').setCustomValidity(iso||!$('expenseDate').value?'':'Masukkan tanggal valid dengan format DD/MM/YYYY.');
+});
+$('expenseDatePickBtn').addEventListener('click',()=>{
+ try{if(typeof $('expenseDatePicker').showPicker==='function')$('expenseDatePicker').showPicker();else $('expenseDatePicker').click()}
+ catch(_){$('expenseDatePicker').focus();$('expenseDatePicker').click()}
+});
+$('expenseDatePicker').addEventListener('change',()=>setExpenseDate($('expenseDatePicker').value));
+setExpenseDate(todayJakartaIso());
 const expenseScanFile=$('expenseScanFile'),expenseScanBtn=$('expenseScanBtn'),expenseScanStatus=$('expenseScanStatus'),expenseScanPreview=$('expenseScanPreview');
 expenseScanBtn.addEventListener('click',()=>expenseScanFile.click());
 expenseScanFile.addEventListener('change',async()=>{
@@ -201,7 +241,7 @@ expenseScanFile.addEventListener('change',async()=>{
    expenseScanStatus.textContent=data.notes?.[0]||'Bukti belum dapat dikenali sebagai nota atau invoice pengeluaran. Coba foto ulang dengan lebih jelas.';
    return;
   }
-  const setIf=(id,value)=>{if(value!==null&&value!==undefined&&String(value).trim()!=='')$(id).value=String(value)};
+  const setIf=(id,value)=>{if(value!==null&&value!==undefined&&String(value).trim()!==''){if(id==='expenseDate')setExpenseDate(String(value));else $(id).value=String(value)}};
   setIf('expenseDate',data.expense_date);setIf('expenseDescription',data.description);setIf('expenseAmount',data.amount);setIf('expenseVendor',data.vendor);setIf('expenseReference',data.reference);
   if(data.category&&Array.from($('expenseCategory').options).some(o=>o.value===data.category))$('expenseCategory').value=data.category;
   const pct=Number.isFinite(Number(data.confidence))?Math.round(Number(data.confidence)*100):null;
@@ -211,7 +251,24 @@ expenseScanFile.addEventListener('change',async()=>{
  }catch(err){expenseScanStatus.textContent='Scan gagal: '+(err.message||'Terjadi kesalahan.');toast('Scan AI gagal: '+(err.message||'Terjadi kesalahan.'))}
  finally{expenseScanBtn.disabled=false;expenseScanBtn.textContent='📷 Scan nota dengan AI';expenseScanFile.value=''}
 });
-$('financeExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('expenseSave');btn.disabled=true;try{const{error}=await sb.from('finance_expenses').insert({expense_date:$('expenseDate').value,category:$('expenseCategory').value,description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value),vendor:$('expenseVendor').value.trim()||null,reference:$('expenseReference').value.trim()||null});if(error)throw error;e.target.reset();$('expenseDate').value=new Date().toISOString().slice(0,10);toast('Pengeluaran berhasil dicatat.');await loadFinance()}catch(err){toast('Gagal menyimpan: '+err.message)}finally{btn.disabled=false}});
+$('financeExpenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const expenseDateIso=parseExpenseDate($('expenseDate').value);
+ if(!expenseDateIso){$('expenseDate').setCustomValidity('Masukkan tanggal valid dengan format DD/MM/YYYY.');$('expenseDate').reportValidity();return}
+ $('expenseDate').setCustomValidity('');
+ const btn=$('expenseSave');btn.disabled=true;
+ try{
+  const{error}=await sb.from('finance_expenses').insert({
+   expense_date:expenseDateIso,category:$('expenseCategory').value,
+   description:$('expenseDescription').value.trim(),amount:Number($('expenseAmount').value),
+   vendor:$('expenseVendor').value.trim()||null,reference:$('expenseReference').value.trim()||null
+  });
+  if(error)throw error;
+  e.target.reset();setExpenseDate(todayJakartaIso());
+  toast('Pengeluaran berhasil dicatat.');await loadFinance();
+ }catch(err){toast('Gagal menyimpan: '+err.message)}
+ finally{btn.disabled=false}
+});
 document.addEventListener('click',async e=>{const paid=e.target.closest('[data-payout-paid]'),reject=e.target.closest('[data-payout-reject]');if(paid){const ref=prompt('Masukkan nomor referensi transfer bank:');if(!ref)return;const{error}=await sb.from('tutor_payouts').update({status:'paid',processed_at:new Date().toISOString(),processed_by:(await sb.auth.getUser()).data.user?.id,transfer_reference:ref.trim()}).eq('id',paid.dataset.payoutPaid);if(error)toast(error.message);else{toast('Pencairan ditandai sudah ditransfer.');await loadFinance()}}if(reject){const note=prompt('Alasan penolakan:');if(!note)return;const{error}=await sb.from('tutor_payouts').update({status:'rejected',admin_note:note,processed_at:new Date().toISOString(),processed_by:(await sb.auth.getUser()).data.user?.id}).eq('id',reject.dataset.payoutReject);if(error)toast(error.message);else{toast('Permintaan pencairan ditolak.');await loadFinance()}}});
 
 
