@@ -316,6 +316,32 @@ const publicResultsGrid=document.getElementById('publicTutorResults');
 const publicResultsEmpty=document.getElementById('publicTutorEmpty');
 const rupiah=value=>value==null?'Tarif belum diatur':'Rp '+Number(value).toLocaleString('id-ID')+' / jam';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+function safeSlideHref(value,fallback){const v=String(value||fallback).trim();return /^(#|\/(?!\/)|https:\/\/|mailto:)/i.test(v)?v:fallback}
+function renderHomepageSlides(rows){
+ const root=document.getElementById('heroCarousel'),section=root?.closest('.hero-carousel-section');if(!root||!section)return;
+ const cards=rows.map((s,i)=>{
+  const img=String(s.image_url||'').trim();if(!/^https:\/\//i.test(img)&&!/^\/(?!\/)/.test(img))return '';
+  const primary=safeSlideHref(s.primary_href,'#cari'),secondary=s.secondary_label?safeSlideHref(s.secondary_href,'#cari'):'';
+  return '<article class="hero-grid hero-slide'+(i===0?' is-active':'')+'" data-hero-slide aria-roledescription="slide" aria-label="'+(i+1)+' dari '+rows.length+'"'+(i===0?'':' aria-hidden="true"')+'>'+
+   '<div class="hero-copy-wrap"><span class="eyebrow"><i></i> '+escapeHTML(s.eyebrow||'TEMANLES')+'</span><h1>'+escapeHTML(s.title_before||'')+' <em>'+escapeHTML(s.title_highlight||'')+'</em></h1><p class="hero-copy">'+escapeHTML(s.description||'')+'</p>'+
+   '<div class="hero-buttons"><a class="btn" href="'+escapeHTML(primary)+'">'+escapeHTML(s.primary_label||'Lihat selengkapnya')+' <span>→</span></a>'+(secondary?'<a class="btn btn-outline" href="'+escapeHTML(secondary)+'">'+escapeHTML(s.secondary_label)+'</a>':'')+'</div>'+
+   '<div class="micro-proof"><span class="proof-stars">✦</span><span>'+escapeHTML(s.bottom_text||'Temukan pengalaman belajar bersama TemanLes.')+'</span></div></div>'+
+   '<div class="hero-visual"><img class="hero-photo" src="'+escapeHTML(img)+'" alt="'+escapeHTML(s.image_alt||s.title_before||'TemanLes')+'" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'>'+
+   (s.top_title?'<div class="hero-visual-tag tag-top"><span>'+escapeHTML(s.top_icon||'📚')+'</span><div><strong>'+escapeHTML(s.top_title)+'</strong><small>'+escapeHTML(s.top_text||'')+'</small></div></div>':'')+
+   (s.bottom_title?'<div class="hero-visual-tag tag-bottom"><span class="tag-check">'+escapeHTML(s.bottom_icon||'✓')+'</span><div><strong>'+escapeHTML(s.bottom_title)+'</strong><small>'+escapeHTML(s.bottom_text||'')+'</small></div></div>':'')+'</div></article>';
+ }).filter(Boolean);
+ if(!cards.length){section.hidden=true;return}section.hidden=false;
+ const dots=cards.map((_,i)=>'<button class="hero-dot'+(i===0?' is-active':'')+'" type="button" data-hero-dot="'+i+'" aria-label="Tampilkan slide '+(i+1)+'" aria-pressed="'+(i===0?'true':'false')+'"></button>').join('');
+ root.innerHTML=cards.join()+'<div class="hero-slider-controls" aria-label="Kontrol slide"><button class="hero-arrow" type="button" id="heroPrev" aria-label="Slide sebelumnya">‹</button><div class="hero-dots">'+dots+'</div><button class="hero-arrow" type="button" id="heroNext" aria-label="Slide berikutnya">›</button><span class="hero-slide-count" id="heroSlideCount" aria-live="polite">01 / '+String(cards.length).padStart(2,'0')+'</span></div>';
+ if(window.initTemanlesCarousel)window.initTemanlesCarousel();
+}
+async function loadHomepageSlides(){
+ const{data,error}=await supabase.from('homepage_slides').select('*').eq('is_active',true).order('sort_order',{ascending:true}).order('id',{ascending:true});
+ if(error){console.warn('Homepage slider menggunakan tampilan bawaan karena data CMS belum dapat dimuat:',error.message);return}
+ if(Array.isArray(data))renderHomepageSlides(data);
+}
+
 async function loadFeaturedTutors(){
  const target=document.getElementById('featuredTutorResults');
  const note=document.getElementById('featuredTutorNote');
@@ -393,6 +419,7 @@ async function searchPublicTutors(){
  finally{button.disabled=false;button.textContent='Cari pengajar →';}
 }
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();searchPublicTutors();});
+loadHomepageSlides();
 loadFeaturedTutors();
 const overlay=document.getElementById('authOverlay'),form=document.getElementById('authForm'),statusBox=document.getElementById('authStatus');
 let authMode='login';
@@ -483,24 +510,29 @@ supabase.auth.onAuthStateChange((_event,session)=>{if(!session)updateAccountUI(n
 </script>
 
 <script>
-/* TemanLes homepage carousel: manual controls, keyboard-friendly and reduced-motion aware. */
-(function(){
- const root=document.getElementById('heroCarousel');if(!root)return;
- const slides=[...root.querySelectorAll('[data-hero-slide]')],dots=[...root.querySelectorAll('[data-hero-dot]')];
- const count=document.getElementById('heroSlideCount'),prev=document.getElementById('heroPrev'),next=document.getElementById('heroNext');
- if(slides.length!==3||dots.length!==3||!prev||!next)return;
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let active=0,timer=null,touchStartX=0,hovered=false,focused=false;
- function render(index){active=(index+slides.length)%slides.length;slides.forEach((s,i)=>{const on=i===active;s.classList.toggle('is-active',on);s.setAttribute('aria-hidden',on?'false':'true')});dots.forEach((d,i)=>{const on=i===active;d.classList.toggle('is-active',on);d.setAttribute('aria-pressed',on?'true':'false')});if(count)count.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')}
- function stop(){if(timer){clearInterval(timer);timer=null}}
- function start(){stop();if(reduced||document.hidden||hovered||focused)return;timer=setInterval(()=>render(active+1),6000)}
- function change(i){render(i);start()}
- prev.addEventListener('click',()=>change(active-1));next.addEventListener('click',()=>change(active+1));dots.forEach((d,i)=>d.addEventListener('click',()=>change(i)));
- root.addEventListener('mouseenter',()=>{hovered=true;stop()});root.addEventListener('mouseleave',()=>{hovered=false;start()});root.addEventListener('focusin',()=>{focused=true;stop()});root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){focused=false;start()}});
- root.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
- root.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>55)change(active+(delta<0?1:-1))},{passive:true});
- document.addEventListener('visibilitychange',()=>document.hidden?stop():start());render(0);start();
-})();
+window.initTemanlesCarousel=function(){
+ const root=document.getElementById('heroCarousel');if(!root)return;let state=root.__temanlesCarouselState;
+ if(!state){
+  state={active:0,timer:null,hovered:false,focused:false,touchStartX:0};const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides=()=>[...root.querySelectorAll('[data-hero-slide]')],dots=()=>[...root.querySelectorAll('[data-hero-dot]')];
+  state.render=function(index){const items=slides();if(!items.length)return;state.active=(index+items.length)%items.length;
+   items.forEach((s,i)=>{const on=i===state.active;s.classList.toggle('is-active',on);s.setAttribute('aria-hidden',on?'false':'true')});
+   dots().forEach((d,i)=>{const on=i===state.active;d.classList.toggle('is-active',on);d.setAttribute('aria-pressed',on?'true':'false')});
+   const count=document.getElementById('heroSlideCount');if(count)count.textContent=String(state.active+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+   const controls=root.querySelector('.hero-slider-controls');if(controls)controls.hidden=items.length<2
+  };
+  state.stop=function(){if(state.timer){clearInterval(state.timer);state.timer=null}};
+  state.start=function(){state.stop();if(reduced||document.hidden||state.hovered||state.focused||slides().length<2)return;state.timer=setInterval(()=>state.render(state.active+1),6000)};
+  root.addEventListener('click',e=>{const p=e.target.closest('#heroPrev'),n=e.target.closest('#heroNext'),d=e.target.closest('[data-hero-dot]');if(p){state.render(state.active-1);state.start()}else if(n){state.render(state.active+1);state.start()}else if(d){state.render(Number(d.dataset.heroDot)||0);state.start()}});
+  root.addEventListener('mouseenter',()=>{state.hovered=true;state.stop()});root.addEventListener('mouseleave',()=>{state.hovered=false;state.start()});
+  root.addEventListener('focusin',()=>{state.focused=true;state.stop()});root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){state.focused=false;state.start()}});
+  root.addEventListener('touchstart',e=>{state.touchStartX=e.changedTouches[0].clientX},{passive:true});
+  root.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-state.touchStartX;if(Math.abs(delta)>55){state.render(state.active+(delta<0?1:-1));state.start()}},{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?state.stop():state.start());root.__temanlesCarouselState=state
+ }
+ const available=root.querySelectorAll('[data-hero-slide]').length;state.active=Math.min(state.active,Math.max(0,available-1));state.render(state.active);state.start()
+};
+window.initTemanlesCarousel();
 </script>
 
 </body>
