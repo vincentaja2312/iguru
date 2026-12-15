@@ -56,7 +56,37 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 .slide-row h3{margin:0 0 6px}.slide-status{display:inline-block;font-size:10px;font-weight:800;padding:5px 9px;border-radius:30px;background:#e5f7ed;color:#18714c}.slide-status.off{background:#fff0ef;color:#af4a43}
 .slide-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 @media(max-width:680px){.slide-form-grid{grid-template-columns:1fr}.slide-field.full{grid-column:auto}.slide-row{grid-template-columns:1fr}.slide-row img{width:100%;max-width:240px}}
-</style></head><body><header class="top"><div class="topin"><div class="brand">TemanLes <span style="font-weight:400;font-size:12px;opacity:.75">ADMIN</span></div><button class="btn gray hidden" id="logout">Keluar</button></div></header><main class="wrap"><section id="loginPanel" class="card login-card"><h1>Masuk Admin TemanLes</h1><p class="muted">Login menggunakan akun administrator TemanLes.</p><form id="adminLoginForm"><label for="adminEmail">Email</label><input class="login-field" id="adminEmail" type="email" autocomplete="username" required placeholder="Email admin"><label for="adminPassword">Password</label><input class="login-field" id="adminPassword" type="password" autocomplete="current-password" required placeholder="Password" minlength="6"><p id="loginError" class="login-error" role="alert"></p><button class="btn" id="loginSubmit" type="submit" style="width:100%">Masuk ke Admin</button></form></section><div id="denied" class="card hidden"><h2>Akses admin belum tersedia</h2><p class="muted">Akun ini belum terdaftar sebagai administrator TemanLes. Hubungi superadmin untuk diberikan akses.</p><a href="/dashboard.html">Kembali ke dashboard</a></div><div id="app" class="hidden"><h1 style="color:#102b52;margin:0 0 5px">Panel administrasi</h1><p class="muted" style="margin-top:0">Kelola pengajar, pengguna, booking, dan mata pelajaran.</p><div class="stats"><div class="stat"><small>Total pengguna</small><strong id="sUsers">—</strong></div><div class="stat"><small>Pengajar</small><strong id="sTutors">—</strong></div><div class="stat"><small>Menunggu verifikasi</small><strong id="sPending">—</strong></div><div class="stat"><small>Total booking</small><strong id="sBookings">—</strong></div></div><div class="tabs"><button class="active" data-tab="tutors">Verifikasi pengajar</button><button data-tab="users">Pengguna</button><button data-tab="bookings">Booking</button><button data-tab="subjects">Mata pelajaran</button><button data-tab="heroSlides">Slider homepage</button><button data-tab="blog">Blog</button><button data-tab="finance">Pembukuan</button></div><section id="tutorsTab" class="card"><h2>Pengajuan pengajar</h2><div id="tutorsList" class="muted">Memuat...</div></section><section id="usersTab" class="card hidden"><h2>Daftar pengguna</h2><div id="usersList">Memuat...</div></section><section id="bookingsTab" class="card hidden"><h2>Seluruh booking</h2><div id="bookingsList">Memuat...</div></section><section id="subjectsTab" class="card hidden"><h2>Mata pelajaran</h2><div id="subjectsList">Memuat...</div></section><section id="blogTab" class="card hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Kelola Blog</h2><p class="muted" style="margin-top:0">Tulis, edit, terbitkan, dan buat artikel dengan AI.</p></div><button class="btn gray" id="blogRefresh" type="button">Muat ulang</button></div>
+</style></head><body><header class="top"><div class="topin"><div class="brand">TemanLes <span style="font-weight:400;font-size:12px;opacity:.75">ADMIN</span></div><button class="btn gray hidden" id="logout">Keluar</button></div></header><main class="wrap"><section id="loginPanel" class="card login-card"><h1>Masuk Admin TemanLes</h1><p class="muted">Login menggunakan akun administrator TemanLes.</p><form id="adminLoginForm"><label for="adminEmail">Email</label><input class="login-field" id="adminEmail" type="email" autocomplete="username" required placeholder="Email admin"><label for="adminPassword">Password</label><input class="login-field" id="adminPassword" type="password" autocomplete="current-password" required placeholder="Password" minlength="6"><p id="loginError" class="login-error" role="alert"></p><button class="btn" id="loginSubmit" type="submit" style="width:100%">Masuk ke Admin</button></form></section><div id="denied" class="card hidden"><h2>Akses admin belum tersedia</h2><p class="muted">Akun ini belum terdaftar sebagai administrator TemanLes. Hubungi superadmin untuk diberikan akses.</p><a href="/dashboard.html">Kembali ke dashboard</a></div><div id="app" class="hidden"><h1 style="color:#102b52;margin:0 0 5px">Panel administrasi</h1><p class="muted" style="margin-top:0">Kelola pengajar, pengguna, booking, dan mata pelajaran.</p><div class="stats"><div class="stat"><small>Total pengguna</small><strong id="sUsers">—</strong></div><div class="stat"><small>Pengajar</small><strong id="sTutors">—</strong></div><div class="stat"><small>Menunggu verifikasi</small><strong id="sPending">—</strong></div><div class="stat"><small>Total booking</small><strong id="sBookings">—</strong></div></div><div class="tabs"><button class="active" data-tab="tutors">Verifikasi pengajar</button><button data-tab="users">Pengguna</button><button data-tab="bookings">Booking</button><button data-tab="subjects">Mata pelajaran</button><button data-tab="heroSlides">Slider homepage</button><button data-tab="blog">Blog</button><button data-tab="finance">Pembukuan</button></div><section id="tutorsTab" class="card"><h2>Pengajuan pengajar</h2><div id="tutorsList" class="muted">Memuat...</div></section><section id="usersTab" class="card hidden"><h2>Daftar pengguna</h2><div id="usersList">Memuat...</div></section><section id="bookingsTab" class="card hidden"><h2>Seluruh booking</h2><div id="bookingsList">Memuat...</div></section><section id="subjectsTab" class="card hidden">
+  <div class="slide-toolbar">
+    <div><h2 style="margin-bottom:4px">Kelola Mata Pelajaran</h2><p class="muted" style="margin-top:0">Tambah, edit, aktif/nonaktifkan, dan hapus mata pelajaran.</p></div>
+    <button class="btn" type="button" id="subjectNewBtn">+ Tambah mata pelajaran</button>
+  </div>
+  <div id="subjectFormPanel" class="item hidden">
+    <h3 id="subjectFormHeading">Tambah mata pelajaran</h3>
+    <form id="subjectForm">
+      <input type="hidden" id="subjectId">
+      <label for="subjectName">Nama mata pelajaran</label>
+      <input class="login-field" id="subjectName" maxlength="80" required placeholder="Contoh: Matematika">
+      <label for="subjectSlug">Slug URL</label>
+      <input class="login-field" id="subjectSlug" maxlength="100" required placeholder="matematika">
+      <small class="muted">Slug dibuat otomatis dari nama, tetapi tetap bisa lu ubah sendiri.</small>
+      <label for="subjectCategory">Kategori</label>
+      <select class="login-field" id="subjectCategory" required>
+        <option value="school">Mata pelajaran sekolah</option>
+        <option value="early-learning">Pendidikan dini</option>
+        <option value="skill">Keterampilan</option>
+        <option value="religion">Agama</option>
+        <option value="other">Lainnya</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;margin:5px 0 14px"><input id="subjectActive" type="checkbox" checked style="width:18px;height:18px"> Aktif dan tampil di website</label>
+      <div class="actions">
+        <button class="btn" type="submit" id="subjectSaveBtn">Simpan mata pelajaran</button>
+        <button class="btn gray" type="button" id="subjectCancelBtn">Batal</button>
+      </div>
+    </form>
+  </div>
+  <div id="subjectsList">Memuat...</div>
+</section><section id="blogTab" class="card hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">Kelola Blog</h2><p class="muted" style="margin-top:0">Tulis, edit, terbitkan, dan buat artikel dengan AI.</p></div><button class="btn gray" id="blogRefresh" type="button">Muat ulang</button></div>
 <div class="item"><h3 id="blogFormTitle">Buat artikel baru</h3><form id="blogForm">
 <input type="hidden" id="blogId">
 <label>Judul artikel</label><input class="login-field" id="blogTitle" required placeholder="Judul artikel">
@@ -158,9 +188,93 @@ function render(){const pnames=new Map(users.map(u=>[u.id,u.full_name||'Pengguna
 const userGroups=[{key:'student',label:'Murid',icon:'🎓'},{key:'tutor',label:'Guru',icon:'👩‍🏫'},{key:'parent',label:'Orang tua',icon:'👨‍👩‍👧'}];
 $('usersList').innerHTML=userGroups.map(g=>{const list=users.filter(u=>u.account_type===g.key);return '<section class="item" style="margin:16px 0;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>'+g.icon+' '+g.label+'</h3><span class="pill">'+list.length+' terdaftar</span></div>'+(list.length?list.map(u=>'<div class="item" style="background:#fafbff"><h3>'+esc(u.full_name||'Tanpa nama')+'</h3><p>'+esc(u.account_type)+' · '+esc(u.id)+'</p><p>Bergabung '+dt(u.created_at)+'</p></div>').join(''):'<div class="empty">Belum ada '+g.label.toLowerCase()+' yang mendaftar.</div>')+'</section>'}).join('');
 $('bookingsList').innerHTML=bookings.map(b=>'<div class="item"><h3>'+esc(pnames.get(b.student_user_id)||'Siswa')+' → '+esc(pnames.get(b.tutor_user_id)||'Pengajar')+'</h3><p>'+dt(b.start_at)+' · '+b.duration_minutes+' menit · '+esc(b.learning_mode)+'</p><p>'+pill(b.status)+'</p></div>').join('')||'<div class="empty">Belum ada booking.</div>';
-$('subjectsList').innerHTML=subjects.map(s=>'<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b>'+esc(s.name)+'</b><p>'+esc(s.category)+' · '+esc(s.slug)+'</p></div><button class="btn '+(s.is_active?'gray':'')+'" data-subject="'+s.id+'" data-active="'+(!s.is_active)+'">'+(s.is_active?'Nonaktifkan':'Aktifkan')+'</button></div>').join('')}
+$('subjectsList').innerHTML=subjects.length?subjects.map(s=>'<article class="item"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><span class="slide-status '+(s.is_active?'':'off')+'">'+(s.is_active?'Aktif':'Nonaktif')+'</span><h3 style="margin:8px 0 4px">'+esc(s.name)+'</h3><p>'+esc(({school:'Mata pelajaran sekolah','early-learning':'Pendidikan dini',skill:'Keterampilan',religion:'Agama',other:'Lainnya'}[s.category]||s.category))+' · '+esc(s.slug)+'</p></div><div class="actions" style="margin-top:0"><button class="btn gray" type="button" data-subject-edit="'+s.id+'">Edit</button><button class="btn gray" type="button" data-subject-toggle="'+s.id+'" data-active="'+(!s.is_active)+'">'+(s.is_active?'Nonaktifkan':'Aktifkan')+'</button><button class="btn red" type="button" data-subject-delete="'+s.id+'">Hapus</button></div></div></article>').join(''):'<div class="empty">Belum ada mata pelajaran. Klik “Tambah mata pelajaran” untuk membuat yang pertama.</div>'}
+
+let subjectSlugTouched=false;
+function subjectSlugify(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100);
+}
+function resetSubjectForm(){
+ $('subjectForm').reset();$('subjectId').value='';$('subjectSlug').value='';subjectSlugTouched=false;
+ $('subjectActive').checked=true;$('subjectCategory').value='school';
+ $('subjectFormHeading').textContent='Tambah mata pelajaran';$('subjectSaveBtn').textContent='Simpan mata pelajaran';
+ $('subjectFormPanel').classList.remove('hidden');
+}
+function closeSubjectForm(){
+ $('subjectForm').reset();$('subjectId').value='';$('subjectFormPanel').classList.add('hidden');subjectSlugTouched=false;
+}
+function editSubject(id){
+ const row=subjects.find(x=>Number(x.id)===Number(id));if(!row)return;
+ $('subjectId').value=String(row.id);$('subjectName').value=row.name||'';$('subjectSlug').value=row.slug||'';
+ $('subjectCategory').value=['school','early-learning','skill','religion','other'].includes(row.category)?row.category:'other';
+ $('subjectActive').checked=!!row.is_active;$('subjectFormHeading').textContent='Edit mata pelajaran';
+ $('subjectSaveBtn').textContent='Simpan perubahan';subjectSlugTouched=true;
+ $('subjectFormPanel').classList.remove('hidden');
+ $('subjectFormPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('subjectNewBtn').addEventListener('click',resetSubjectForm);
+$('subjectCancelBtn').addEventListener('click',closeSubjectForm);
+$('subjectName').addEventListener('input',()=>{
+ if(!subjectSlugTouched)$('subjectSlug').value=subjectSlugify($('subjectName').value);
+});
+$('subjectSlug').addEventListener('input',()=>{subjectSlugTouched=true});
+$('subjectForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const id=$('subjectId').value;
+ const name=$('subjectName').value.trim();
+ const slug=subjectSlugify($('subjectSlug').value||name);
+ const category=$('subjectCategory').value;
+ if(!name||!slug){toast('Nama dan slug mata pelajaran wajib diisi.');return}
+ if(!['school','early-learning','skill','religion','other'].includes(category)){toast('Kategori mata pelajaran tidak valid.');return}
+ const button=$('subjectSaveBtn');button.disabled=true;button.textContent='Menyimpan...';
+ try{
+  const payload={name,slug,category,is_active:$('subjectActive').checked};
+  const result=id
+   ? await sb.from('subjects').update(payload).eq('id',Number(id))
+   : await sb.from('subjects').insert(payload);
+  if(result.error){
+   if(result.error.code==='23505')throw new Error('Nama atau slug sudah digunakan. Gunakan nama/slug lain.');
+   throw result.error;
+  }
+  toast(id?'Mata pelajaran berhasil diperbarui.':'Mata pelajaran baru berhasil ditambahkan.');
+  closeSubjectForm();await refresh();
+ }catch(err){toast('Gagal menyimpan: '+(err.message||'Terjadi kesalahan.'))}
+ finally{button.disabled=false;button.textContent=$('subjectId').value?'Simpan perubahan':'Simpan mata pelajaran'}
+});
+
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['tutors','users','bookings','subjects','heroSlides','blog','finance'].forEach(k=>$(k+'Tab').classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='heroSlides')loadHomepageSlides();if(b.dataset.tab==='blog')loadBlog();if(b.dataset.tab==='finance')loadFinance()}));
-document.addEventListener('click',async e=>{const r=e.target.closest('[data-review]');const p=e.target.closest('[data-publish]');const s=e.target.closest('[data-subject]');const cv=e.target.closest('[data-cv]');if(cv){const w=window.open('about:blank','_blank');const{data,error}=await sb.storage.from('tutor-cvs').createSignedUrl(cv.dataset.cv+'/cv.pdf',3600);if(error){if(w)w.close();toast(error.message)}else if(w)w.location=data.signedUrl;else toast('Izinkan pop-up untuk membuka CV.');}if(r){const status=r.dataset.status;const{error}=await sb.from('tutor_profiles').update({verification_status:status,is_published:status==='approved'}).eq('user_id',r.dataset.review);if(error)toast(error.message);else{toast('Status pengajar diperbarui.');await refresh()}}if(p){const{error}=await sb.from('tutor_profiles').update({is_published:p.dataset.value==='true'}).eq('user_id',p.dataset.publish);if(error)toast(error.message);else{toast('Publikasi diperbarui.');await refresh()}}if(s){const{error}=await sb.from('subjects').update({is_active:s.dataset.active==='true'}).eq('id',Number(s.dataset.subject));if(error)toast(error.message);else{toast('Mata pelajaran diperbarui.');await refresh()}}});
+document.addEventListener('click',async e=>{
+ const r=e.target.closest('[data-review]'),p=e.target.closest('[data-publish]');
+ const subjectToggle=e.target.closest('[data-subject-toggle]');
+ const subjectEdit=e.target.closest('[data-subject-edit]');
+ const subjectDelete=e.target.closest('[data-subject-delete]');
+ const cv=e.target.closest('[data-cv]');
+ if(cv){
+  const w=window.open('about:blank','_blank');
+  const{data,error}=await sb.storage.from('tutor-cvs').createSignedUrl(cv.dataset.cv+'/cv.pdf',3600);
+  if(error){if(w)w.close();toast(error.message)}else if(w)w.location=data.signedUrl;else toast('Izinkan pop-up untuk membuka CV.');
+ }
+ if(r){const status=r.dataset.status;const{error}=await sb.from('tutor_profiles').update({verification_status:status,is_published:status==='approved'}).eq('user_id',r.dataset.review);if(error)toast(error.message);else{toast('Status pengajar diperbarui.');await refresh()}}
+ if(p){const{error}=await sb.from('tutor_profiles').update({is_published:p.dataset.value==='true'}).eq('user_id',p.dataset.publish);if(error)toast(error.message);else{toast('Publikasi diperbarui.');await refresh()}}
+ if(subjectEdit){editSubject(subjectEdit.dataset.subjectEdit);return}
+ if(subjectToggle){
+  const id=Number(subjectToggle.dataset.subjectToggle);
+  const{error}=await sb.from('subjects').update({is_active:subjectToggle.dataset.active==='true'}).eq('id',id);
+  if(error)toast(error.message);else{toast('Status mata pelajaran diperbarui.');await refresh()}
+  return;
+ }
+ if(subjectDelete){
+  const id=Number(subjectDelete.dataset.subjectDelete),row=subjects.find(x=>Number(x.id)===id);
+  if(!row)return;
+  if(!confirm('Hapus mata pelajaran "'+row.name+'"? Data yang sudah dipakai guru atau booking tidak akan dihapus otomatis.'))return;
+  const{error}=await sb.from('subjects').delete().eq('id',id);
+  if(error){
+   if(error.code==='23503'||/foreign key|violates.*constraint/i.test(error.message||'')){
+    toast('Tidak bisa dihapus karena mata pelajaran ini sudah dipakai guru atau booking. Gunakan Nonaktifkan agar tidak tampil di website.');
+   }else toast('Gagal menghapus: '+error.message);
+  }else{toast('Mata pelajaran berhasil dihapus.');await refresh()}
+ }
+});
 
 let blogRows=[],blogEditingId=null;
 const blogFields=['blogId','blogTitle','blogSlug','blogCategory','blogExcerpt','blogContent','blogCover','blogAlt','blogKeyword','blogMetaTitle','blogMetaDesc'];
