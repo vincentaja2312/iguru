@@ -490,13 +490,13 @@ supabase.auth.onAuthStateChange((_event,session)=>{if(!session)updateAccountUI(n
  const count=document.getElementById('heroSlideCount'),prev=document.getElementById('heroPrev'),next=document.getElementById('heroNext');
  if(slides.length!==3||dots.length!==3||!prev||!next)return;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let active=0,timer=null,touchStartX=0;
+ let active=0,timer=null,touchStartX=0,hovered=false,focused=false;
  function render(index){active=(index+slides.length)%slides.length;slides.forEach((s,i)=>{const on=i===active;s.classList.toggle('is-active',on);s.setAttribute('aria-hidden',on?'false':'true')});dots.forEach((d,i)=>{const on=i===active;d.classList.toggle('is-active',on);d.setAttribute('aria-pressed',on?'true':'false')});if(count)count.textContent=String(active+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0')}
  function stop(){if(timer){clearInterval(timer);timer=null}}
- function start(){stop();if(reduced||document.hidden)return;timer=setInterval(()=>render(active+1),6000)}
+ function start(){stop();if(reduced||document.hidden||hovered||focused)return;timer=setInterval(()=>render(active+1),6000)}
  function change(i){render(i);start()}
  prev.addEventListener('click',()=>change(active-1));next.addEventListener('click',()=>change(active+1));dots.forEach((d,i)=>d.addEventListener('click',()=>change(i)));
- root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))start()});
+ root.addEventListener('mouseenter',()=>{hovered=true;stop()});root.addEventListener('mouseleave',()=>{hovered=false;start()});root.addEventListener('focusin',()=>{focused=true;stop()});root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)){focused=false;start()}});
  root.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
  root.addEventListener('touchend',e=>{const delta=e.changedTouches[0].clientX-touchStartX;if(Math.abs(delta)>55)change(active+(delta<0?1:-1))},{passive:true});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());render(0);start();
