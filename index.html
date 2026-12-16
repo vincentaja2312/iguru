@@ -240,7 +240,7 @@ footer a{color:#e2e8ff}
 <button class="hero-arrow" type="button" id="heroNext" aria-label="Slide berikutnya">›</button><span class="hero-slide-count" id="heroSlideCount" aria-live="polite">01 / 03</span></div>
 </div></div></section>
 <div class="container search-wrap" id="cari"><form class="search-panel" id="searchForm">
-<div class="field"><label for="subject">Mata pelajaran</label><select id="subject"><option value="">Pilih pelajaran</option><option>Matematika</option><option>Bahasa Inggris</option><option>Fisika</option><option>Kimia</option><option>Biologi</option><option>Bahasa Indonesia</option><option>AI</option><option>Musik</option><option>Coding</option><option>Calistung</option></select></div>
+<div class="field"><label for="subject">Mata pelajaran</label><select id="subject"><option value="">Pilih pelajaran</option></select></div>
 <div class="field"><label for="level">Jenjang pendidikan</label><select id="level"><option value="">Semua jenjang</option><option>PAUD/TK</option><option>SD/MI</option><option>SMP/MTs</option><option>SMA/MA</option><option>SMK</option><option>Perguruan Tinggi</option><option>Umum/Profesional</option></select></div>
 <button class="btn" type="submit">Cari pengajar →</button>
 </form></div>
@@ -254,9 +254,7 @@ footer a{color:#e2e8ff}
 <p class="demo-note" id="featuredTutorNote">Hanya pengajar terverifikasi dengan profil yang dipublikasikan yang ditampilkan.</p>
 </div></section>
 <section id="pelajaran"><div class="container"><div class="section-head"><span class="kicker">Jelajahi pelajaran</span><h2>Satu tempat untuk banyak keahlian</h2><p>Dari pelajaran sekolah hingga keterampilan baru, pilih bidang yang ingin kamu kembangkan.</p></div>
-<div class="subject-area">
-<a class="subject" href="/les-privat-matematika/" data-subject="Matematika"><span>📐</span><b>Matematika</b></a><a class="subject" href="/les-privat-bahasa-inggris/" data-subject="Bahasa Inggris"><span>🌎</span><b>Bahasa Inggris</b></a><a class="subject" href="/les-privat-fisika/" data-subject="Fisika"><span>⚛️</span><b>Fisika</b></a><a class="subject" href="/les-privat-kimia/" data-subject="Kimia"><span>🧪</span><b>Kimia</b></a><a class="subject" href="/les-privat-biologi/" data-subject="Biologi"><span>🧬</span><b>Biologi</b></a><a class="subject" href="/les-privat-bahasa-indonesia/" data-subject="Bahasa Indonesia"><span>📚</span><b>Bahasa Indonesia</b></a><a class="subject" href="/#cari" data-subject="AI"><span>🤖</span><b>AI</b></a><a class="subject" href="/les-privat-musik/" data-subject="Musik"><span>🎹</span><b>Musik</b></a><a class="subject" href="/les-privat-coding/" data-subject="Coding"><span>💻</span><b>Coding</b></a><a class="subject" href="/les-privat-calistung/" data-subject="Calistung"><span>✏️</span><b>Calistung</b></a>
-</div></div></section>
+<div class="subject-area" id="homepageSubjectGrid"><div class="empty">Memuat mata pelajaran...</div></div></div></section>
 <section class="how" id="cara-kerja"><div class="container"><div class="section-head"><span class="kicker">Mulai dengan mudah</span><h2>Empat langkah menuju belajar yang tepat</h2><p>Alur sederhana yang nantinya terhubung langsung dengan akun dan sistem booking TemanLes.</p></div>
 <div class="how-grid"><article class="how-card"><div class="number">01</div><h3>Tentukan kebutuhan</h3><p>Pilih mata pelajaran dan jenjang pendidikan.</p></article><article class="how-card"><div class="number">02</div><h3>Pilih pengajar</h3><p>Bandingkan profil, pengalaman, tarif, dan jadwal yang tersedia.</p></article><article class="how-card"><div class="number">03</div><h3>Atur sesi belajar</h3><p>Kirim permintaan booking dan sepakati waktu belajar.</p></article><article class="how-card"><div class="number">04</div><h3>Mulai berkembang</h3><p>Ikuti sesi dan pantau catatan perkembangan belajarmu.</p></article></div>
 </div></section>
@@ -313,13 +311,25 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const toast=document.getElementById('toast');let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3600)}
 document.getElementById('year').textContent=new Date().getFullYear();
-document.querySelectorAll('[data-subject]').forEach(el=>el.addEventListener('click',()=>{document.getElementById('subject').value=el.dataset.subject}));
+loadHomepageSubjects();
+
 const publicResultsSection=document.getElementById('searchResultsSection');
 const publicResultsGrid=document.getElementById('publicTutorResults');
 const publicResultsEmpty=document.getElementById('publicTutorEmpty');
 const rupiah=value=>value==null?'Tarif belum diatur':'Rp '+Number(value).toLocaleString('id-ID')+' / jam';
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
+const subjectIcons={matematika:'📐','bahasa-inggris':'🌎',fisika:'⚛️',kimia:'🧪',biologi:'🧬','bahasa-indonesia':'📚',musik:'🎹',coding:'💻',calistung:'✏️','artificial-intelligence':'🤖'};
+const subjectRoutes={matematika:'/les-privat-matematika/','bahasa-inggris':'/les-privat-bahasa-inggris/',fisika:'/les-privat-fisika/',kimia:'/les-privat-kimia/',biologi:'/les-privat-biologi/','bahasa-indonesia':'/les-privat-bahasa-indonesia/',musik:'/les-privat-musik/',coding:'/les-privat-coding/',calistung:'/les-privat-calistung/'};
+async function loadHomepageSubjects(){
+ const grid=document.getElementById('homepageSubjectGrid'),select=document.getElementById('subject');if(!grid||!select)return;
+ try{const{data,error}=await supabase.from('subjects').select('id,name,slug,category').eq('is_active',true).order('name',{ascending:true});if(error)throw error;const rows=data||[];
+ select.innerHTML='<option value="">Pilih pelajaran</option>'+rows.map(x=>'<option value="'+escapeHTML(x.name)+'">'+escapeHTML(x.name)+'</option>').join('');
+ if(!rows.length){grid.innerHTML='<div class="empty">Belum ada mata pelajaran aktif.</div>';return;}
+ grid.innerHTML=rows.map(x=>'<a class="subject" href="'+(subjectRoutes[x.slug]||'#cari')+'" data-subject="'+escapeHTML(x.name)+'"><span>'+(subjectIcons[x.slug]||(x.category==='school'?'📘':x.category==='early-learning'?'🧩':'✨'))+'</span><b>'+escapeHTML(x.name)+'</b></a>').join('');
+ }catch(error){console.error('Gagal memuat mata pelajaran homepage:',error);grid.innerHTML='<div class="empty">Mata pelajaran belum dapat dimuat. Silakan muat ulang halaman.</div>';}
+}
+document.getElementById('homepageSubjectGrid')?.addEventListener('click',event=>{const card=event.target.closest('[data-subject]');if(!card)return;const select=document.getElementById('subject');if(select)select.value=card.dataset.subject;if(card.getAttribute('href')==='#cari'){event.preventDefault();document.getElementById('cari')?.scrollIntoView({behavior:'smooth',block:'center'});}});
 function safeSlideHref(value,fallback){const v=String(value||fallback).trim();return /^(#|\/(?!\/)|https:\/\/|mailto:)/i.test(v)?v:fallback}
 function renderHomepageSlides(rows){
  const root=document.getElementById('heroCarousel'),section=root?.closest('.hero-carousel-section');if(!root||!section)return;
