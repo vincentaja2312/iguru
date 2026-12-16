@@ -16,7 +16,16 @@ box.innerHTML=data.map(m=>'<article class="msg '+(m.sender_user_id===user.id?'mi
 async function init(){if(!bookingId){toast('ID booking tidak ditemukan.');return}const{data:{session}}=await sb.auth.getSession();if(!session){location.href='/';return}user=session.user;
 const{data:b,error:be}=await sb.from('bookings').select('id,status,student_user_id,tutor_user_id,subject_id').eq('id',bookingId).maybeSingle();if(be||!b){$('messages').innerHTML='<div class="empty">Booking tidak ditemukan atau kamu tidak memiliki akses.</div>';return}if(!['accepted','completed'].includes(b.status)){ $('messages').innerHTML='<div class="empty">Chat tersedia setelah booking diterima guru.</div>';return}if(![b.student_user_id,b.tutor_user_id].includes(user.id)){ $('messages').innerHTML='<div class="empty">Kamu bukan peserta booking ini.</div>';return}
 const{data:c,error:ce}=await sb.from('conversations').select('*').eq('booking_id',bookingId).maybeSingle();if(ce||!c){$('messages').innerHTML='<div class="empty">Percakapan belum tersedia. Coba buka ulang booking.</div>';return}conversation=c;
-const{data:sub}=await sb.from('subjects').select('name').eq('id',b.subject_id).maybeSingle();$('title').textContent='Chat '+(sub?.name?'· '+sub.name:'TemanLes');$('subtitle').textContent='Percakapan pribadi '+(user.id===b.student_user_id?'dengan pengajar':'dengan murid')+'.';
+const[{data:sub},{data:student},{data:tutorProfile},{data:tutorAccount}]=await Promise.all([
+ sb.from('subjects').select('name').eq('id',b.subject_id).maybeSingle(),
+ sb.from('profiles').select('full_name').eq('id',b.student_user_id).maybeSingle(),
+ sb.from('tutor_profiles').select('display_name').eq('user_id',b.tutor_user_id).maybeSingle(),
+ sb.from('profiles').select('full_name').eq('id',b.tutor_user_id).maybeSingle()
+]);
+const studentName=student?.full_name||'Siswa';
+const tutorName=tutorProfile?.display_name||tutorAccount?.full_name||'Guru';
+$('title').textContent='Siswa: '+studentName+' · Guru: '+tutorName;
+$('subtitle').textContent='Mata pelajaran: '+(sub?.name||'Kelas online')+'. Percakapan pribadi.';
 if(c.status!=='active'){$('sendForm').classList.add('hidden');$('subtitle').textContent='Percakapan ini sudah diarsipkan.'}
 await loadMessages();channel=sb.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new?.sender_user_id!==user.id){toast('Pesan baru masuk!');loadMessages()}}).subscribe(status=>{if(status==='CHANNEL_ERROR')toast('Koneksi realtime terputus. Muat ulang halaman untuk memperbarui pesan.')});
 }
