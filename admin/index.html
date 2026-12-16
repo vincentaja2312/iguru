@@ -269,7 +269,9 @@ async function refresh(){
   sb.from('tutor_rating_summary').select('tutor_user_id,average_rating,reviewer_count,review_count'),
   sb.from('finance_settings').select('standard_commission_rate,promo_commission_rate').eq('id',true).maybeSingle(),
   sb.from('tutor_promotion_orders').select('*').order('created_at',{ascending:false}).limit(300),
-  sb.from('tutor_promotion_settings').select('*').eq('id',true).maybeSingle(),\n  sb.from('finance_settings').select('student_intro_promo_active,student_intro_promo_rate,student_intro_promo_max_discount,student_intro_promo_hours').eq('id',true).maybeSingle(),\n  sb.from('student_intro_promo_usage').select('student_user_id,used_minutes')
+  sb.from('tutor_promotion_settings').select('*').eq('id',true).maybeSingle(),
+  sb.from('finance_settings').select('student_intro_promo_active,student_intro_promo_rate,student_intro_promo_max_discount,student_intro_promo_hours').eq('id',true).maybeSingle(),
+  sb.from('student_intro_promo_usage').select('student_user_id,used_minutes')
  ]);
  for(const r of results)if(r.error){toast(r.error.message);return}
  [users,tutors,bookings,subjects]=results.slice(0,4).map(r=>r.data||[]);
@@ -277,7 +279,8 @@ async function refresh(){
  standardCommissionRate=Number(results[5].data?.standard_commission_rate??0.15);
  promoCommissionRate=Number(results[5].data?.promo_commission_rate??0.10);
  promotionOrders=results[6].data||[];
- promotionSettings=results[7].data||null;\n studentPromoSettings=results[8].data||null;studentPromoUsage=results[9].data||[];renderStudentPromoSettings();
+ promotionSettings=results[7].data||null;
+ studentPromoSettings=results[8].data||null;studentPromoUsage=results[9].data||[];renderStudentPromoSettings();
  $('sUsers').textContent=users.length;$('sTutors').textContent=tutors.length;
  $('sPending').textContent=tutors.filter(t=>t.verification_status==='pending').length;
  $('sBookings').textContent=bookings.length;
