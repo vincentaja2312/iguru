@@ -838,6 +838,8 @@ async function openSupportTicket(id){
  $('supportReply').disabled=activeSupport.status==='closed';$('supportSend').disabled=activeSupport.status==='closed';
  if(supportChannel)sb.removeChannel(supportChannel);
  await loadSupportMessages();
+ const{data:rating}=await sb.from('support_ticket_ratings').select('rating,feedback,created_at').eq('ticket_id',id).maybeSingle();
+ if(rating)$('supportMeta').innerHTML+='<p style="margin:8px 0 0;color:#946300;font-weight:800">Rating pengguna: '+('★'.repeat(rating.rating))+('☆'.repeat(5-rating.rating))+'</p>'+(rating.feedback?'<p style="margin:4px 0;color:#718096">'+esc(rating.feedback)+'</p>':'');
  await markAdminSupportRead(id);
  supportChannel=sb.channel('admin-support-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages',filter:'ticket_id=eq.'+id},loadSupportMessages).subscribe();
 }
