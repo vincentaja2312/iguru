@@ -117,11 +117,11 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
   </div>
   <div class="item">
   <h3>Pengaturan komisi</h3>
-  <p>Atur sendiri persentase komisi TemanLes. Sistem akan otomatis menghitung potongan platform dan pendapatan bersih guru dari setiap pembayaran.</p>
+  <p>Atur tarif komisi reguler TemanLes setelah masa promo guru baru berakhir. Program promo 10% untuk guru baru tidak akan berubah saat tarif reguler ini diubah.</p>
   <form id="commissionSettingsForm">
-    <label for="commissionPercent">Persentase komisi platform (%)</label>
+    <label for="commissionPercent">Komisi reguler setelah masa promo (%)</label>
     <input class="login-field" id="commissionPercent" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="15" required>
-    <small class="muted">Masukkan angka persentase saja. Contoh: isi 15 untuk komisi 15%, atau 12,5 untuk komisi 12,5%.</small>
+    <small class="muted">Masukkan angka persentase saja. Contoh: isi 15 untuk komisi 15%. Tarif promo guru baru tetap 10% selama masa evaluasi dan tidak berubah dari pengaturan ini.</small>
     <div id="commissionPreview" class="slide-help" style="margin-top:12px">Contoh perhitungan untuk pembayaran Rp100.000 akan muncul di sini.</div>
     <div class="actions">
       <button class="btn" type="submit" id="commissionSaveBtn">Simpan persentase komisi</button>
@@ -179,7 +179,7 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 </div><div class="actions"><button class="btn" id="saveSlideBtn" type="submit">Simpan slide</button><button class="btn gray" id="cancelSlideBtn" type="button">Batal / slide baru</button></div></form></div>
 <div><h3>Daftar slide</h3><div id="homepageSlidesList" class="muted">Memuat slide...</div></div>
 </section></div></main><div class="toast" id="toast"></div>
-<script type="module">import{createClient}from'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');const $=x=>document.getElementById(x);let users=[],tutors=[],bookings=[],subjects=[],homepageSlides=[];function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}function dt(s){return new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}function pill(s){return '<span class="pill '+s+'">'+({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',suspended:'Ditangguhkan',requested:'Menunggu',accepted:'Diterima',completed:'Selesai',cancelled:'Dibatalkan',expired:'Kedaluwarsa'}[s]||s)+'</span>'}
+<script type="module">import{createClient}from'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');const $=x=>document.getElementById(x);let users=[],tutors=[],bookings=[],subjects=[],homepageSlides=[],ratingSummaries=[],standardCommissionRate=0.15,promoCommissionRate=0.10;function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}function dt(s){return new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}function pill(s){return '<span class="pill '+s+'">'+({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',suspended:'Ditangguhkan',requested:'Menunggu',accepted:'Diterima',completed:'Selesai',cancelled:'Dibatalkan',expired:'Kedaluwarsa'}[s]||s)+'</span>'}
 let adminRecoveryPending=new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery';
 function showAdminRecoveryForm(){
  adminRecoveryPending=true;
@@ -244,8 +244,49 @@ $('adminResetBack').addEventListener('click',async()=>{
  showAdminLoginForm();
 });
 $('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginSubmit'),err=$('loginError');btn.disabled=true;btn.textContent='Memeriksa...';err.textContent='';$('forgotMessage').textContent='';try{const{error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;const ok=await showAdmin();if(!ok)throw new Error('Akun ini belum memiliki akses administrator.');}catch(error){err.textContent=error.message||'Login gagal. Periksa email dan password.';await sb.auth.signOut()}finally{btn.disabled=false;btn.textContent='Masuk ke Admin'}});
-async function refresh(){const results=await Promise.all([sb.from('profiles').select('id,full_name,account_type,created_at').order('created_at',{ascending:false}).limit(300),sb.from('tutor_profiles').select('*').order('created_at',{ascending:false}).limit(300),sb.from('bookings').select('*').order('created_at',{ascending:false}).limit(300),sb.from('subjects').select('*').order('name')]);for(const r of results)if(r.error){toast(r.error.message);return}[users,tutors,bookings,subjects]=results.map(r=>r.data||[]);$('sUsers').textContent=users.length;$('sTutors').textContent=tutors.length;$('sPending').textContent=tutors.filter(t=>t.verification_status==='pending').length;$('sBookings').textContent=bookings.length;render();await loadHomepageSlides()}
-function render(){const pnames=new Map(users.map(u=>[u.id,u.full_name||'Pengguna']));$('tutorsList').innerHTML=tutors.length?tutors.map(t=>'<article class="item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>'+esc(t.display_name)+'</h3>'+pill(t.verification_status)+'</div><p>'+esc(t.headline||'Pengajar')+' · '+esc(t.city||'Lokasi belum diatur')+'</p><p>'+esc(t.education||'Pendidikan belum diisi')+' · Pengalaman '+t.experience_years+' tahun</p><p>'+esc(t.bio||'Tidak ada deskripsi')+'</p><p>Tarif: '+(t.hourly_rate?'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+'/jam':'Belum ditentukan')+' · '+esc((t.teaching_modes||[]).join(', '))+'</p>'+(t.cv_file_path?'<p>CV: '+esc(t.cv_file_name||'CV tersedia')+' · <button class="btn gray" data-cv="'+t.user_id+'">Lihat CV</button></p>':'<p>CV belum diunggah.</p>')+'<div class="actions"><button class="btn" data-review="'+t.user_id+'" data-status="approved">Setujui & publikasikan</button><button class="btn red" data-review="'+t.user_id+'" data-status="rejected">Tolak</button><button class="btn gray" data-review="'+t.user_id+'" data-status="suspended">Tangguhkan</button>'+(t.is_published?'<button class="btn gray" data-publish="'+t.user_id+'" data-value="false">Sembunyikan</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada pengajuan pengajar.</div>';
+async function refresh(){
+ const results=await Promise.all([
+  sb.from('profiles').select('id,full_name,account_type,created_at').order('created_at',{ascending:false}).limit(300),
+  sb.from('tutor_profiles').select('*').order('created_at',{ascending:false}).limit(300),
+  sb.from('bookings').select('*').order('created_at',{ascending:false}).limit(300),
+  sb.from('subjects').select('*').order('name'),
+  sb.from('tutor_rating_summary').select('tutor_user_id,average_rating,reviewer_count,review_count'),
+  sb.from('finance_settings').select('standard_commission_rate,promo_commission_rate').eq('id',true).maybeSingle()
+ ]);
+ for(const r of results)if(r.error){toast(r.error.message);return}
+ [users,tutors,bookings,subjects]=results.slice(0,4).map(r=>r.data||[]);
+ ratingSummaries=results[4].data||[];
+ standardCommissionRate=Number(results[5].data?.standard_commission_rate??0.15);
+ promoCommissionRate=Number(results[5].data?.promo_commission_rate??0.10);
+ $('sUsers').textContent=users.length;$('sTutors').textContent=tutors.length;
+ $('sPending').textContent=tutors.filter(t=>t.verification_status==='pending').length;
+ $('sBookings').textContent=bookings.length;
+ render();await loadHomepageSlides();
+}
+function tutorRatingAndCommission(t){
+ const r=ratingSummaries.find(x=>x.tutor_user_id===t.user_id);
+ const ratingText=r
+  ? Number(r.average_rating).toFixed(2)+'/5 · '+Number(r.reviewer_count||0)+' siswa unik · '+Number(r.review_count||0)+' sesi dinilai'
+  : 'Belum ada rating';
+ const end=t.commission_promo_ends_at?new Date(t.commission_promo_ends_at).getTime():0;
+ let promoText;
+ if(!t.commission_promo_started_at){
+  promoText='Promo '+(promoCommissionRate*100).toFixed(0)+'% menunggu kelas pertama selesai; periode 90 hari baru dimulai setelah kelas selesai.';
+ }else if(end&&Date.now()>=end){
+  promoText='Promo selesai · komisi reguler '+(standardCommissionRate*100).toFixed(0)+'%.';
+ }else if(t.commission_promo_status==='qualified'){
+  promoText='Lolos evaluasi · komisi promo '+(promoCommissionRate*100).toFixed(0)+'% sampai '+dt(t.commission_promo_ends_at)+'.';
+ }else if(t.commission_promo_status==='disqualified'){
+  promoText='Tidak memenuhi syarat evaluasi · komisi reguler '+(standardCommissionRate*100).toFixed(0)+'%.';
+ }else if(t.commission_promo_status==='extension'){
+  promoText='Evaluasi diperpanjang (maksimal 60 hari) · komisi tetap '+(promoCommissionRate*100).toFixed(0)+'%.';
+ }else{
+  promoText='Evaluasi bulan pertama · komisi promo '+(promoCommissionRate*100).toFixed(0)+'%.';
+ }
+ const promoScore=t.commission_promo_rating==null?'':(' · Rating evaluasi '+Number(t.commission_promo_rating).toFixed(2)+'/5 dari '+Number(t.commission_promo_unique_students||0)+' siswa unik');
+ return '<p><strong>Rating:</strong> '+esc(ratingText)+'</p><p><strong>Skema komisi:</strong> '+esc(promoText)+esc(promoScore)+'</p>';
+}
+function render(){const pnames=new Map(users.map(u=>[u.id,u.full_name||'Pengguna']));$('tutorsList').innerHTML=tutors.length?tutors.map(t=>'<article class="item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>'+esc(t.display_name)+'</h3>'+pill(t.verification_status)+'</div><p>'+esc(t.headline||'Pengajar')+' · '+esc(t.city||'Lokasi belum diatur')+'</p><p>'+esc(t.education||'Pendidikan belum diisi')+' · Pengalaman '+t.experience_years+' tahun</p><p>'+esc(t.bio||'Tidak ada deskripsi')+'</p><p>Tarif: '+(t.hourly_rate?'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+'/jam':'Belum ditentukan')+' · '+esc((t.teaching_modes||[]).join(', '))+'</p>'+tutorRatingAndCommission(t)+(t.cv_file_path?'<p>CV: '+esc(t.cv_file_name||'CV tersedia')+' · <button class="btn gray" data-cv="'+t.user_id+'">Lihat CV</button></p>':'<p>CV belum diunggah.</p>')+'<div class="actions"><button class="btn" data-review="'+t.user_id+'" data-status="approved">Setujui & publikasikan</button><button class="btn red" data-review="'+t.user_id+'" data-status="rejected">Tolak</button><button class="btn gray" data-review="'+t.user_id+'" data-status="suspended">Tangguhkan</button>'+(t.is_published?'<button class="btn gray" data-publish="'+t.user_id+'" data-value="false">Sembunyikan</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada pengajuan pengajar.</div>';
 const userGroups=[{key:'student',label:'Murid',icon:'🎓'},{key:'tutor',label:'Guru',icon:'👩‍🏫'},{key:'parent',label:'Orang tua',icon:'👨‍👩‍👧'}];
 $('usersList').innerHTML=userGroups.map(g=>{const list=users.filter(u=>u.account_type===g.key);return '<section class="item" style="margin:16px 0;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>'+g.icon+' '+g.label+'</h3><span class="pill">'+list.length+' terdaftar</span></div>'+(list.length?list.map(u=>'<div class="item" style="background:#fafbff"><h3>'+esc(u.full_name||'Tanpa nama')+'</h3><p>'+esc(u.account_type)+' · '+esc(u.id)+'</p><p>Bergabung '+dt(u.created_at)+'</p></div>').join(''):'<div class="empty">Belum ada '+g.label.toLowerCase()+' yang mendaftar.</div>')+'</section>'}).join('');
 $('bookingsList').innerHTML=bookings.map(b=>'<div class="item"><h3>'+esc(pnames.get(b.student_user_id)||'Siswa')+' → '+esc(pnames.get(b.tutor_user_id)||'Pengajar')+'</h3><p>'+dt(b.start_at)+' · '+b.duration_minutes+' menit · '+esc(b.learning_mode)+'</p><p>'+pill(b.status)+'</p></div>').join('')||'<div class="empty">Belum ada booking.</div>';
@@ -359,10 +400,12 @@ async function loadFinance(){
     sb.from('finance_expenses').select('*').order('expense_date',{ascending:false}).limit(300),
     sb.from('tutor_payouts').select('*').order('requested_at',{ascending:false}).limit(300),
     sb.from('profiles').select('id,full_name'),
-    sb.from('finance_settings').select('standard_commission_rate').eq('id',true).maybeSingle()
+    sb.from('finance_settings').select('standard_commission_rate,promo_commission_rate').eq('id',true).maybeSingle()
   ]);
   for(const r of [pr,er,wr,ur,sr])if(r.error){ids.forEach(id=>$(id).textContent='Gagal memuat: '+r.error.message);return}
   const currentRate=Number(sr.data?.standard_commission_rate??0.15);
+  standardCommissionRate=currentRate;
+  promoCommissionRate=Number(sr.data?.promo_commission_rate??0.10);
   $('commissionPercent').value=Number((currentRate*100).toFixed(2)).toString();
   updateCommissionPreview();
   const payments=pr.data||[],expenses=er.data||[],payouts=wr.data||[],people=new Map((ur.data||[]).map(x=>[x.id,x.full_name||'Pengguna']));
@@ -394,9 +437,9 @@ $('commissionSettingsForm').addEventListener('submit',async e=>{
  button.disabled=true;button.textContent='Menyimpan...';status.textContent='';
  try{
   const rate=percent/100;
+  standardCommissionRate=rate;
   const{error}=await sb.from('finance_settings').update({
    standard_commission_rate:rate,
-   promo_commission_rate:rate,
    updated_at:new Date().toISOString()
   }).eq('id',true).select('standard_commission_rate').single();
   if(error)throw error;
