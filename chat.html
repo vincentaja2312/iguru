@@ -24,7 +24,7 @@ const[{data:sub},{data:student},{data:tutorProfile},{data:tutorAccount}]=await P
 ]);
 const studentName=student?.full_name||'Siswa';
 const tutorName=tutorProfile?.display_name||tutorAccount?.full_name||'Guru';
-$('title').textContent='Siswa: '+studentName+' · Guru: '+tutorName;
+$('title').textContent=user.id===b.tutor_user_id?'Siswa: '+studentName:'Guru: '+tutorName;
 $('subtitle').textContent='Mata pelajaran: '+(sub?.name||'Kelas online')+'. Percakapan pribadi.';
 if(c.status!=='active'){$('sendForm').classList.add('hidden');$('subtitle').textContent='Percakapan ini sudah diarsipkan.'}
 await loadMessages();channel=sb.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new?.sender_user_id!==user.id){toast('Pesan baru masuk!');loadMessages()}}).subscribe(status=>{if(status==='CHANNEL_ERROR')toast('Koneksi realtime terputus. Muat ulang halaman untuk memperbarui pesan.')});
