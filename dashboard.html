@@ -271,7 +271,7 @@ $('quickAction').addEventListener('click',()=>setView(profile.account_type==='tu
 
 let incomingChatChannel=null;
 async function setupIncomingChatAlerts(){
- const {data:cs,error}=await sb.from('conversations').select('id').or('student_user_id.eq.'+user.id+',tutor_user_id.eq.'+user.id);
+ const {data:cs,error}=await sb.from('conversations').select('id,booking_id').or('student_user_id.eq.'+user.id+',tutor_user_id.eq.'+user.id);
  if(error||!cs?.length)return;
  const ids=new Set(cs.map(c=>c.id));
  incomingChatChannel=sb.channel('dashboard-incoming-chat-'+user.id)
