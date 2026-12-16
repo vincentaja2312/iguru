@@ -237,7 +237,7 @@ function showAdminLoginForm(message=''){
  $('adminResetError').textContent='';$('loginError').textContent='';
  $('forgotMessage').textContent=message;
 }
-async function showAdmin(){const{data:{user:adminUser}}=await sb.auth.getUser();supportAdminUserId=adminUser?.id||null;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');await refresh();await loadSupportTickets();return true}
+async function showAdmin(){const{data:{user:adminUser}}=await sb.auth.getUser();supportAdminUserId=adminUser?.id||null;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');startAdminSupportRealtime();await refresh();await loadSupportTickets();return true}
 async function init(){
  const{data:{session}}=await sb.auth.getSession();
  if(adminRecoveryPending){showAdminRecoveryForm();return}
@@ -856,8 +856,15 @@ $('supportReplyForm').onsubmit=async e=>{e.preventDefault();if(!activeSupport||a
 $('supportReply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('supportReplyForm').requestSubmit()}});
 $('supportToggle').onclick=async()=>{if(!activeSupport)return;const id=activeSupport.id,status=activeSupport.status==='closed'?'open':'closed';const{error}=await sb.from('support_tickets').update({status}).eq('id',id);if(error){toast(error.message);return}await loadSupportTickets();activeSupport=supportRows.find(t=>t.id===id);if(activeSupport)await openSupportTicket(id);toast(status==='closed'?'Tiket ditutup.':'Tiket dibuka kembali.')};
 
-const adminSupportFeed=sb.channel('admin-support-live-feed')
- .on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},()=>loadSupportTickets())
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},()=>{loadSupportTickets();if(activeSupport)loadSupportMessages()})
- .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Customer Service realtime:',status)});
+let adminSupportFeed=null;
+function startAdminSupportRealtime(){
+ if(adminSupportFeed)sb.removeChannel(adminSupportFeed);
+ adminSupportFeed=sb.channel('admin-support-live-feed-'+supportAdminUserId)
+  .on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},async()=>{await loadSupportTickets();if(activeSupport){const updated=supportRows.find(t=>t.id===activeSupport.id);if(updated)activeSupport=updated}})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},async payload=>{
+   await loadSupportTickets();
+   if(activeSupport&&payload.new?.ticket_id===activeSupport.id)await loadSupportMessages();
+  })
+  .subscribe(status=>{console.info('TemanLes CS realtime:',status);if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Customer Service realtime:',status)});
+}
 $('logout').onclick=async()=>{await sb.auth.signOut();location.href='/'};init();</script></body></html>
