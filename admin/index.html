@@ -808,7 +808,7 @@ async function loadSupportTickets(){
  const{data,error}=await sb.from('support_tickets').select('*').order('updated_at',{ascending:false}).limit(200);
  if(error){$('supportTickets').textContent='Gagal memuat tiket: '+error.message;return}
  supportRows=data||[];
- $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>'<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff':'')+'"><b>'+esc(t.subject)+'</b><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p>'+pill(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'</article>').join(''):'<div class="empty">Belum ada tiket masuk.</div>';
+ $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>'<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff':'')+'"><b>'+esc(t.subject)+'</b><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p><span class="pill '+(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'">'+({open:'Menunggu',in_progress:'Sedang ditangani',closed:'Selesai'}[t.status]||t.status)+'</span></article>').join(''):'<div class="empty">Belum ada tiket masuk.</div>';
  document.querySelectorAll('[data-support-id]').forEach(x=>x.onclick=()=>openSupportTicket(x.dataset.supportId));
 }
 async function openSupportTicket(id){
