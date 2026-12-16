@@ -285,7 +285,7 @@ async function setupIncomingChatAlerts(){
    }
   }).subscribe();
 }
-\nasync function init(){
+async function init(){
  const{data:{session},error}=await sb.auth.getSession();if(error||!session){location.href='/';return}user=session.user;
  const{data:p,error:pe}=await sb.from('profiles').select('id,full_name,account_type,phone').eq('id',user.id).single();if(pe||!p){toast('Profil akun belum tersedia. Silakan hubungi admin.');return}profile=p;setupIncomingChatAlerts();
  $('userLabel').textContent=p.full_name||user.email;$('welcomeTitle').textContent='Halo, '+(p.full_name||'TemanLes').split(' ')[0]+'!';
