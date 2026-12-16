@@ -355,7 +355,7 @@ async function loadFeaturedTutors(){
    .select('tutor_user_id,paid_at,ends_at')
    .eq('placement_type','homepage').eq('status','active')
    .lte('starts_at',now).gt('ends_at',now)
-   .order('paid_at',{ascending:false}).limit(6);
+   .order('paid_at',{ascending:false}).limit(3);
   if(placementError)throw placementError;
   if(!placements?.length){
    target.innerHTML='<div class="empty">Belum ada pengajar unggulan yang sedang dipromosikan. Pengajar terverifikasi tetap dapat ditemukan melalui pencarian.</div>';
