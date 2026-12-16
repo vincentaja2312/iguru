@@ -10,6 +10,11 @@ const params=new URLSearchParams(location.search),bookingId=params.get('booking_
 function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function stamp(v){return new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}
+async function markConversationRead(){
+ if(!conversation||!user)return;
+ const{error}=await sb.from('conversation_reads').upsert({conversation_id:conversation.id,user_id:user.id,last_read_at:new Date().toISOString()},{onConflict:'conversation_id,user_id'});
+ if(error)console.warn('Gagal memperbarui status baca:',error.message);
+}
 async function loadMessages(){const{data,error}=await sb.from('messages').select('id,sender_user_id,body,created_at').eq('conversation_id',conversation.id).order('created_at',{ascending:true}).limit(300);if(error){toast(error.message);return}const ids=(data||[]).map(x=>x.id);let files={};if(ids.length){const{data:a}=await sb.from('message_attachments').select('id,message_id,storage_path,file_name,mime_type').in('message_id',ids);for(const f of a||[]){const{data:s}=await sb.storage.from('temanles-chat').createSignedUrl(f.storage_path,3600);if(s?.signedUrl)(files[f.message_id]||=[]).push({...f,url:s.signedUrl})}}
 const box=$('messages');if(!data?.length){box.innerHTML='<div class="empty">Belum ada pesan. Mulai percakapan dengan sopan dan bahas kebutuhan kelas di sini.</div>';return}
 box.innerHTML=data.map(m=>'<article class="msg '+(m.sender_user_id===user.id?'mine':'')+'"><div>'+esc(m.body).replace(/\n/g,'<br>')+'</div>'+((files[m.id]||[]).map(f=>'<a class="file" href="'+esc(f.url)+'" target="_blank" rel="noopener">📎 '+esc(f.file_name)+'</a>').join(''))+'<small>'+(m.sender_user_id===user.id?'Kamu':'Rekan kelas')+' · '+stamp(m.created_at)+'</small></article>').join('');box.scrollTop=box.scrollHeight}
@@ -27,7 +32,7 @@ const tutorName=tutorProfile?.display_name||tutorAccount?.full_name||'Guru';
 $('title').textContent=user.id===b.tutor_user_id?'Siswa: '+studentName:'Guru: '+tutorName;
 $('subtitle').textContent='Mata pelajaran: '+(sub?.name||'Kelas online')+'. Percakapan pribadi.';
 if(c.status!=='active'){$('sendForm').classList.add('hidden');$('subtitle').textContent='Percakapan ini sudah diarsipkan.'}
-await loadMessages();channel=sb.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new?.sender_user_id!==user.id){toast('Pesan baru masuk!');loadMessages()}}).subscribe(status=>{if(status==='CHANNEL_ERROR')toast('Koneksi realtime terputus. Muat ulang halaman untuk memperbarui pesan.')});
+await loadMessages();await markConversationRead();channel=sb.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+c.id},payload=>{if(payload.new?.sender_user_id!==user.id){toast('Pesan baru masuk!');loadMessages().then(markConversationRead)}}).subscribe(status=>{if(status==='CHANNEL_ERROR')toast('Koneksi realtime terputus. Muat ulang halaman untuk memperbarui pesan.')});
 }
 $('body').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sendForm').requestSubmit()}});
 $('attachment').addEventListener('change',()=>{$('fileName').textContent=$('attachment').files[0]?.name||''});
