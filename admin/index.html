@@ -327,7 +327,8 @@ function renderPromotionOrders(){
  const subjectMap=new Map(subjects.map(x=>[Number(x.id),x.name]));
  box.innerHTML=promotionOrders.map(o=>{
   const user=userMap.get(o.tutor_user_id),tutor=tutorMap.get(o.tutor_user_id);
-  const packageName=o.placement_type==='homepage'?'Homepage':'Halaman '+(subjectMap.get(Number(o.subject_id))||'mata pelajaran');
+  const bonusSubject=subjectMap.get(Number(o.bundled_subject_id));
+  const packageName=o.placement_type==='homepage'?'Homepage Premium + bonus '+(bonusSubject||'mata pelajaran'):'Halaman '+(subjectMap.get(Number(o.subject_id))||'mata pelajaran');
   const expired=o.status==='active'&&o.ends_at&&new Date(o.ends_at)<=new Date();
   const proof=o.proof_path?'<button class="btn gray" type="button" data-promotion-proof="'+o.id+'">Lihat bukti transfer</button>':'<span class="muted">Bukti belum diunggah</span>';
   const actions=o.status==='payment_submitted'
