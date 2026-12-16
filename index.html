@@ -350,35 +350,51 @@ async function loadFeaturedTutors(){
  const note=document.getElementById('featuredTutorNote');
  if(!target)return;
  try{
+  const now=new Date().toISOString();
+  const {data:placements,error:placementError}=await supabase.from('tutor_promotion_orders')
+   .select('tutor_user_id,paid_at,ends_at')
+   .eq('placement_type','homepage').eq('status','active')
+   .lte('starts_at',now).gt('ends_at',now)
+   .order('paid_at',{ascending:false}).limit(6);
+  if(placementError)throw placementError;
+  if(!placements?.length){
+   target.innerHTML='<div class="empty">Belum ada pengajar unggulan yang sedang dipromosikan. Pengajar terverifikasi tetap dapat ditemukan melalui pencarian.</div>';
+   if(note)note.textContent='Bagian ini menampilkan slot promosi berbayar yang sudah diverifikasi TemanLes.';
+   return;
+  }
+  const ids=[...new Set(placements.map(x=>x.tutor_user_id))];
   const {data:tutors,error}=await supabase.from('tutor_profiles')
-   .select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_modes,teaching_levels,city,district')
-   .eq('verification_status','approved').eq('is_published',true)
-   .order('created_at',{ascending:false}).limit(6);
+   .select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_levels')
+   .in('user_id',ids).eq('verification_status','approved').eq('is_published',true);
   if(error)throw error;
-  if(!tutors?.length){target.innerHTML='<div class="empty">Belum ada pengajar aktif yang dipublikasikan. Pengajar yang sudah lolos verifikasi akan muncul di sini.</div>';return;}
-  const ids=tutors.map(t=>t.user_id);
-  const {data:ratingRows,error:ratingError}=await supabase.from('tutor_rating_summary').select('tutor_user_id,average_rating,reviewer_count,review_count').in('tutor_user_id',ids);
+  const tutorMap=new Map((tutors||[]).map(t=>[t.user_id,t]));
+  const ordered=ids.map(id=>tutorMap.get(id)).filter(Boolean);
+  if(!ordered.length){target.innerHTML='<div class="empty">Belum ada slot promosi homepage yang aktif.</div>';return;}
+  const {data:ratingRows,error:ratingError}=await supabase.from('tutor_rating_summary')
+   .select('tutor_user_id,average_rating,reviewer_count,review_count').in('tutor_user_id',ids);
   if(ratingError)throw ratingError;
   const ratingMap={};(ratingRows||[]).forEach(r=>{ratingMap[r.tutor_user_id]=r});
   const {data:links,error:linkError}=await supabase.from('tutor_subjects')
    .select('tutor_user_id,subjects(name)').in('tutor_user_id',ids);
   if(linkError)throw linkError;
-  const subjects={};
-  (links||[]).forEach(link=>{const name=link.subjects?.name;if(name)(subjects[link.tutor_user_id]??=[]).push(name)});
-  target.innerHTML=tutors.map((t,index)=>{
-   const subs=[...new Set(subjects[t.user_id]||[])];
+  const subjectMap={};
+  (links||[]).forEach(link=>{const name=link.subjects?.name;if(name)(subjectMap[link.tutor_user_id]??=[]).push(name)});
+  target.innerHTML=ordered.map((t,index)=>{
+   const subs=[...new Set(subjectMap[t.user_id]||[])];
    const levels=(t.teaching_levels||[]).map(level=>'Jenjang '+level);
    const detail=[...subs,...levels,'Kelas online'].filter(Boolean).map(escapeHTML).join(' · ');
    const bio=t.bio||t.headline||'Pengajar terverifikasi TemanLes.';
    const avatar=t.avatar_url?'<img src="'+escapeHTML(t.avatar_url)+'" alt="Foto '+escapeHTML(t.display_name||'pengajar')+'" loading="lazy">':['👩🏻‍🏫','👨🏻‍🏫','👩🏽‍🏫'][index%3];
-   const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';const rating=ratingMap[t.user_id];const ratingLabel=rating?('★ '+Number(rating.average_rating).toFixed(1)+' ('+rating.reviewer_count+' siswa · '+rating.review_count+' sesi)'):'Belum ada rating';
-   return '<article class="tutor-card"><div class="tutor-cover"><span class="verified">✓ Terverifikasi</span><div class="tutor-avatar">'+avatar+'</div></div><div class="tutor-content"><div class="tutor-name">'+escapeHTML(t.display_name||'Pengajar TemanLes')+' <span class="check">●</span></div><div class="tutor-meta">'+(detail||'Pengajar privat')+'</div><p class="tutor-desc">'+escapeHTML(bio)+'</p><div class="tutor-bottom"><span class="price">Tarif<strong>'+escapeHTML(price)+'</strong></span><span class="rating">'+escapeHTML(ratingLabel)+'</span><a class="rating" href="/dashboard.html">Lihat profil →</a></div></div></article>';
+   const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';
+   const rating=ratingMap[t.user_id];
+   const ratingLabel=rating?('★ '+Number(rating.average_rating).toFixed(1)+' ('+rating.reviewer_count+' siswa · '+rating.review_count+' sesi)'):'Belum ada rating';
+   return '<article class="tutor-card"><div class="tutor-cover"><span class="verified">⭐ Promosi</span><div class="tutor-avatar">'+avatar+'</div></div><div class="tutor-content"><div class="tutor-name">'+escapeHTML(t.display_name||'Pengajar TemanLes')+' <span class="check">●</span></div><div class="tutor-meta">'+(detail||'Pengajar privat online')+'</div><p class="tutor-desc">'+escapeHTML(bio)+'</p><div class="tutor-bottom"><span class="price">Tarif<strong>'+escapeHTML(price)+'</strong></span><span class="rating">'+escapeHTML(ratingLabel)+'</span><a class="rating" href="/dashboard.html">Lihat & booking →</a></div></div></article>';
   }).join('');
-  if(note)note.textContent='Menampilkan '+tutors.length+' pengajar aktif yang telah lolos verifikasi.';
+  if(note)note.textContent='Slot promosi berbayar · setiap penempatan ditinjau admin dan tayang selama paket aktif.';
  }catch(error){
-  console.error('Gagal memuat pengajar pilihan:',error);
-  target.innerHTML='<div class="empty">Profil pengajar belum dapat dimuat. Silakan muat ulang halaman.</div>';
-  if(note)note.textContent='Terjadi kendala saat mengambil data pengajar.';
+  console.error('Gagal memuat pengajar promosi:',error);
+  target.innerHTML='<div class="empty">Pengajar unggulan belum dapat dimuat. Silakan muat ulang halaman.</div>';
+  if(note)note.textContent='Terjadi kendala saat mengambil slot promosi.';
  }
 }
 async function searchPublicTutors(){
