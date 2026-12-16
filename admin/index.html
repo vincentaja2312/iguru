@@ -276,12 +276,15 @@ function showAdminLoginForm(message=''){
  $('adminResetError').textContent='';$('loginError').textContent='';
  $('forgotMessage').textContent=message;
 }
-async function showAdmin(){const{data:{user:adminUser}}=await sb.auth.getUser();supportAdminUserId=adminUser?.id||null;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');startAdminSupportRealtime();await refresh();await loadSupportTickets();return true}
+async function showAdmin(){const{data:{user:adminUser},error:userError}=await sb.auth.getUser();if(userError||!adminUser){$('loginPanel').classList.remove('hidden');$('loginError').textContent=userError?.message||'Sesi login tidak ditemukan. Silakan masuk kembali.';return false}supportAdminUserId=adminUser.id;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error){$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');toast('Sesi aktif, tetapi verifikasi admin gagal: '+error.message);return false}if(ok!==true){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');$('app').classList.add('hidden');$('adminMenuToggle').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');startAdminSupportRealtime();try{await refresh();await loadSupportTickets()}catch(err){toast('Admin terbuka, tetapi sebagian data gagal dimuat: '+(err?.message||err))}return true}
 async function init(){
- const{data:{session}}=await sb.auth.getSession();
- if(adminRecoveryPending){showAdminRecoveryForm();return}
- if(!session){$('loginPanel').classList.remove('hidden');return}
- $('loginPanel').classList.add('hidden');await showAdmin()
+ try{
+  const{data:{session},error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(adminRecoveryPending){showAdminRecoveryForm();return}
+  if(!session){$('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');return}
+  await showAdmin();
+ }catch(err){$('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');$('loginError').textContent='Gagal memulihkan sesi: '+(err?.message||err)+'. Silakan login kembali.'}
 }
 sb.auth.onAuthStateChange((event)=>{
  if(event==='PASSWORD_RECOVERY')showAdminRecoveryForm();
