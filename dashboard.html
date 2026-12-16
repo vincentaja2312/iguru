@@ -74,12 +74,13 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 28%),#f7f7ff;c
 <section id="promotionsView" class="hidden">
  <div class="panel">
   <h2>Promosi berbayar profil pengajar</h2>
-  <p class="sub">Promosi hanya tersedia untuk profil pengajar yang sudah disetujui dan dipublikasikan admin. Masa tayang setiap paket adalah 30 hari sejak pembayaran diverifikasi.</p>
+  <p class="sub">Promosi hanya tersedia untuk profil pengajar yang sudah disetujui dan dipublikasikan admin. Masa tayang 30 hari sejak pembayaran diverifikasi. Maksimal 3 slot homepage dan 4 slot promosi untuk setiap mata pelajaran.</p>
   <div class="promo-packages">
    <div class="promo-package"><h3>Halaman mata pelajaran</h3><div class="promo-price">Rp100.000</div><div class="promo-duration">Per mata pelajaran · 30 hari</div><p>Tampilkan profilmu di halaman khusus mata pelajaran yang kamu ajarkan.</p><button class="btn" id="chooseSubjectPromo" type="button">Pilih mata pelajaran</button></div>
-   <div class="promo-package"><h3>Homepage TemanLes</h3><div class="promo-price">Rp200.000</div><div class="promo-duration">30 hari</div><p>Tampilkan profilmu di area Pengajar Unggulan pada halaman utama TemanLes.</p><button class="btn" id="buyHomepagePromo" type="button">Pilih promosi homepage</button></div>
+   <div class="promo-package"><h3>Homepage Premium + 1 Mata Pelajaran</h3><div class="promo-price">Rp200.000</div><div class="promo-duration">30 hari · 2 penempatan</div><p>Tampil di homepage dan otomatis mendapat 1 slot gratis di halaman mata pelajaran pilihanmu.</p><button class="btn" id="buyHomepagePromo" type="button">Pilih paket homepage</button></div>
   </div>
-  <div id="subjectPromoChooser" class="notice hidden"><div class="field"><label for="promoSubject">Mata pelajaran yang akan dipromosikan</label><select id="promoSubject"><option value="">Pilih mata pelajaran yang ada di profilmu</option></select></div><button type="button" class="btn" id="createSubjectPromo">Buat pesanan Rp100.000</button></div>
+  <div id="subjectPromoChooser" class="notice hidden"><div class="field"><label for="promoSubject">Mata pelajaran tambahan</label><select id="promoSubject"><option value="">Pilih mata pelajaran yang ada di profilmu</option></select></div><p class="sub">Rp100.000 untuk setiap mata pelajaran tambahan · 30 hari.</p><button type="button" class="btn" id="createSubjectPromo">Buat pesanan Rp100.000</button></div>
+  <div id="homepagePromoChooser" class="notice hidden"><div class="field"><label for="homepagePromoSubject">Pilih mata pelajaran bonus untuk paket homepage</label><select id="homepagePromoSubject"><option value="">Pilih mata pelajaran dari profilmu</option></select></div><p class="sub">Paket Rp200.000 sudah termasuk 1 slot gratis di halaman mata pelajaran yang dipilih. Maksimal 3 slot homepage dan 4 slot tampil per mata pelajaran, termasuk slot bonus.</p><button type="button" class="btn" id="createHomepagePromo">Buat paket Rp200.000</button></div>
   <div id="promoPaymentInfo" class="notice">Memuat instruksi pembayaran...</div>
  </div>
  <div class="panel"><h2>Pesanan dan status promosi</h2><p class="sub">Unggah bukti transfer untuk mengirim pesanan ke admin. Promosi baru aktif setelah pembayaran diverifikasi.</p><div id="promoOrders" class="empty">Memuat pesanan...</div></div>
@@ -193,14 +194,17 @@ async function loadPromotions(){
   +esc(settings.payment_instructions||'Transfer sesuai instruksi admin, lalu unggah bukti pembayaran.');
  const ids=(linkRes.data||[]).map(x=>Number(x.subject_id));
  promotionSubjectChoices=subjects.filter(x=>ids.includes(Number(x.id)));
- $('promoSubject').innerHTML='<option value="">Pilih mata pelajaran dari profilmu</option>'+promotionSubjectChoices.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ const subjectOptions='<option value="">Pilih mata pelajaran dari profilmu</option>'+promotionSubjectChoices.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ $('promoSubject').innerHTML=subjectOptions;
+ $('homepagePromoSubject').innerHTML=subjectOptions;
  if(!promotionSubjectChoices.length){$('chooseSubjectPromo').disabled=true;$('chooseSubjectPromo').textContent='Tambahkan mata pelajaran di profil dulu';}
  else{$('chooseSubjectPromo').disabled=false;$('chooseSubjectPromo').textContent='Pilih mata pelajaran';}
  promotionOrders=ordersRes.data||[];
  if(!promotionOrders.length){box.innerHTML='<div class="empty">Belum ada pesanan promosi.</div>';return;}
  box.innerHTML=promotionOrders.map(o=>{
   const subject=subjects.find(x=>Number(x.id)===Number(o.subject_id));
-  const title=o.placement_type==='homepage'?'Promosi homepage':'Halaman '+(subject?.name||'mata pelajaran');
+  const bundledSubject=subjects.find(x=>Number(x.id)===Number(o.bundled_subject_id));
+  const title=o.placement_type==='homepage'?'Homepage + bonus '+(bundledSubject?.name||'mata pelajaran'):'Halaman '+(subject?.name||'mata pelajaran');
   const activeText=o.status==='active'&&o.ends_at?' · Berakhir '+date(o.ends_at):'';
   const proofForm=['awaiting_payment','rejected'].includes(o.status)
    ? '<div class="upload-row"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-promo-proof="'+o.id+'"><input type="text" maxlength="120" placeholder="No. referensi transfer (opsional)" data-promo-reference="'+o.id+'"><button class="btn" type="button" data-promo-submit="'+o.id+'">Kirim bukti</button></div>'
@@ -210,12 +214,16 @@ async function loadPromotions(){
  document.querySelectorAll('[data-promo-submit]').forEach(btn=>btn.addEventListener('click',()=>submitPromotionProof(btn.dataset.promoSubmit,btn)));
 }
 async function createPromotionOrder(type){
- const button=type==='homepage'?$('buyHomepagePromo'):$('createSubjectPromo');
+ const button=type==='homepage'?$('createHomepagePromo'):$('createSubjectPromo');
  const payload={tutor_user_id:user.id,placement_type:type};
  if(type==='subject_page'){
   const id=Number($('promoSubject').value);
   if(!id){toast('Pilih mata pelajaran terlebih dahulu.');return;}
   payload.subject_id=id;
+ }else if(type==='homepage'){
+  const id=Number($('homepagePromoSubject').value);
+  if(!id){toast('Pilih satu mata pelajaran bonus untuk paket homepage.');return;}
+  payload.bundled_subject_id=id;
  }
  button.disabled=true;
  try{
@@ -223,6 +231,7 @@ async function createPromotionOrder(type){
   if(error)throw error;
   toast('Pesanan dibuat. Lanjutkan pembayaran sesuai instruksi.');
   $('subjectPromoChooser').classList.add('hidden');
+  $('homepagePromoChooser').classList.add('hidden');
   await loadPromotions();
  }catch(e){toast(e.message||'Gagal membuat pesanan promosi.')}
  finally{button.disabled=false;}
@@ -251,9 +260,10 @@ async function submitPromotionProof(orderId,button){
   await loadPromotions();
  }catch(e){toast(e.message||'Gagal mengirim bukti pembayaran.');button.disabled=false;button.textContent='Kirim bukti';}
 }
-$('chooseSubjectPromo').addEventListener('click',()=>{$('subjectPromoChooser').classList.toggle('hidden')});
+$('chooseSubjectPromo').addEventListener('click',()=>{$('subjectPromoChooser').classList.toggle('hidden');$('homepagePromoChooser').classList.add('hidden')});
 $('createSubjectPromo').addEventListener('click',()=>createPromotionOrder('subject_page'));
-$('buyHomepagePromo').addEventListener('click',()=>createPromotionOrder('homepage'));
+$('buyHomepagePromo').addEventListener('click',()=>{$('homepagePromoChooser').classList.toggle('hidden');$('subjectPromoChooser').classList.add('hidden')});
+$('createHomepagePromo').addEventListener('click',()=>createPromotionOrder('homepage'));
 
 function setView(v){document.querySelectorAll('[id$="View"]').forEach(x=>x.classList.add('hidden'));$(v+'View').classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='bookings')loadBookings();if(v==='availability')loadAvailability();if(v==='find')loadSubjects();if(v==='earnings')loadEarnings();if(v==='credits')loadCredits();if(v==='promotions')loadPromotions()}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
