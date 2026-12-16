@@ -20,10 +20,11 @@ async function loadPaidSubjectTutors(){
   if(!subject)return;
   const now=new Date().toISOString();
   const {data:placements,error:placementError}=await sb.from('tutor_promotion_orders')
-   .select('tutor_user_id,paid_at,ends_at')
-   .eq('placement_type','subject_page').eq('subject_id',subject.id).eq('status','active')
+   .select('tutor_user_id,placement_type,paid_at,ends_at')
+   .or('and(placement_type.eq.subject_page,subject_id.eq.'+subject.id+'),and(placement_type.eq.homepage,bundled_subject_id.eq.'+subject.id+')')
+   .eq('status','active')
    .lte('starts_at',now).gt('ends_at',now)
-   .order('paid_at',{ascending:false}).limit(6);
+   .order('paid_at',{ascending:false}).limit(4);
   if(placementError)throw placementError;
   if(!placements?.length)return;
   const ids=[...new Set(placements.map(x=>x.tutor_user_id))];
