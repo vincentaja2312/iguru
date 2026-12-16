@@ -276,7 +276,7 @@ function showAdminLoginForm(message=''){
  $('adminResetError').textContent='';$('loginError').textContent='';
  $('forgotMessage').textContent=message;
 }
-async function showAdmin(){const{data:{user:adminUser},error:userError}=await sb.auth.getUser();if(userError||!adminUser){$('loginPanel').classList.remove('hidden');$('loginError').textContent=userError?.message||'Sesi login tidak ditemukan. Silakan masuk kembali.';return false}supportAdminUserId=adminUser.id;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error){$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');toast('Sesi aktif, tetapi verifikasi admin gagal: '+error.message);return false}if(ok!==true){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');$('app').classList.add('hidden');$('adminMenuToggle').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');startAdminSupportRealtime();try{await refresh();await loadSupportTickets()}catch(err){toast('Admin terbuka, tetapi sebagian data gagal dimuat: '+(err?.message||err))}return true}
+async function showAdmin(){const{data:{user:adminUser},error:userError}=await sb.auth.getUser();if(userError||!adminUser){$('loginPanel').classList.remove('hidden');$('loginError').textContent=userError?.message||'Sesi login tidak ditemukan. Silakan masuk kembali.';return false}supportAdminUserId=adminUser.id;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error){$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');toast('Sesi aktif, tetapi verifikasi admin gagal: '+error.message);return false}if(ok!==true){$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');$('app').classList.add('hidden');$('adminMenuToggle').classList.add('hidden');$('loginError').textContent='Akun berhasil login, tetapi belum terdaftar sebagai administrator. Sesi tidak dihapus.';return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');$('adminMenuToggle').classList.remove('hidden');startAdminSupportRealtime();try{await refresh();await loadSupportTickets()}catch(err){toast('Admin terbuka, tetapi sebagian data gagal dimuat: '+(err?.message||err))}return true}
 async function init(){
  try{
   const{data:{session},error}=await sb.auth.getSession();
@@ -321,7 +321,7 @@ $('adminResetBack').addEventListener('click',async()=>{
  await sb.auth.signOut();
  showAdminLoginForm();
 });
-$('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginSubmit'),err=$('loginError');btn.disabled=true;btn.textContent='Memeriksa...';err.textContent='';$('forgotMessage').textContent='';try{const{error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;const ok=await showAdmin();if(!ok)throw new Error('Akun ini belum memiliki akses administrator.');}catch(error){err.textContent=error.message||'Login gagal. Periksa email dan password.';await sb.auth.signOut()}finally{btn.disabled=false;btn.textContent='Masuk ke Admin'}});
+$('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginSubmit'),err=$('loginError');btn.disabled=true;btn.textContent='Memeriksa...';err.textContent='';$('forgotMessage').textContent='';try{const{error}=await sb.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;const ok=await showAdmin();if(!ok)throw new Error('Akun ini belum memiliki akses administrator.');}catch(error){err.textContent=error.message||'Login gagal. Periksa email dan password.'}finally{btn.disabled=false;btn.textContent='Masuk ke Admin'}});
 $('loginSubmit').addEventListener('click',()=>{$('adminLoginForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))});
 async function refresh(){
  const results=await Promise.all([
@@ -336,8 +336,11 @@ async function refresh(){
   sb.from('finance_settings').select('student_intro_promo_active,student_intro_promo_rate,student_intro_promo_max_discount,student_intro_promo_hours').eq('id',true).maybeSingle(),
   sb.from('student_intro_promo_usage').select('student_user_id,used_minutes')
  ]);
- for(const r of results)if(r.error){toast(r.error.message);return}
+ const coreErrors=results.slice(0,4).filter(r=>r.error);
+ if(coreErrors.length){toast('Gagal memuat data utama admin: '+coreErrors.map(r=>r.error.message).join(' · '));$('sUsers').textContent='!';$('sTutors').textContent='!';$('sPending').textContent='!';$('sBookings').textContent='!';return}
  [users,tutors,bookings,subjects]=results.slice(0,4).map(r=>r.data||[]);
+ const optionalErrors=results.slice(4).filter(r=>r.error);
+ if(optionalErrors.length)toast('Sebagian data tambahan tidak termuat: '+optionalErrors.map(r=>r.error.message).join(' · '));
  ratingSummaries=results[4].data||[];
  standardCommissionRate=Number(results[5].data?.standard_commission_rate??0.15);
  promoCommissionRate=Number(results[5].data?.promo_commission_rate??0.10);
@@ -347,7 +350,7 @@ async function refresh(){
  $('sUsers').textContent=users.length;$('sTutors').textContent=tutors.length;
  $('sPending').textContent=tutors.filter(t=>t.verification_status==='pending').length;
  $('sBookings').textContent=bookings.length;
- render();renderPromotionOrders();await loadHomepageSlides();
+ render();renderPromotionOrders();try{await loadHomepageSlides()}catch(e){toast('Slider homepage gagal dimuat: '+(e?.message||e))}
 }
 function tutorRatingAndCommission(t){
  const r=ratingSummaries.find(x=>x.tutor_user_id===t.user_id);
