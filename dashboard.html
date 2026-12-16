@@ -191,15 +191,15 @@ async function loadPromotions(){
   ? '<strong>Rekening pembayaran TemanLes</strong><br>'+esc(settings.bank_name)+' · '+esc(settings.account_number)+'<br>Atas nama: '+esc(settings.account_name||'-')+'<br>'
   : '<strong>Rekening pembayaran belum diatur admin.</strong><br>Pesanan tetap dapat dibuat, tetapi tunggu informasi pembayaran dari admin sebelum transfer.<br>')
   +esc(settings.payment_instructions||'Transfer sesuai instruksi admin, lalu unggah bukti pembayaran.');
- const ids=(linkRes.data||[]).map(x=>x.subject_id);
- promotionSubjectChoices=subjects.filter(x=>ids.includes(x.id));
+ const ids=(linkRes.data||[]).map(x=>Number(x.subject_id));
+ promotionSubjectChoices=subjects.filter(x=>ids.includes(Number(x.id)));
  $('promoSubject').innerHTML='<option value="">Pilih mata pelajaran dari profilmu</option>'+promotionSubjectChoices.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
  if(!promotionSubjectChoices.length){$('chooseSubjectPromo').disabled=true;$('chooseSubjectPromo').textContent='Tambahkan mata pelajaran di profil dulu';}
  else{$('chooseSubjectPromo').disabled=false;$('chooseSubjectPromo').textContent='Pilih mata pelajaran';}
  promotionOrders=ordersRes.data||[];
  if(!promotionOrders.length){box.innerHTML='<div class="empty">Belum ada pesanan promosi.</div>';return;}
  box.innerHTML=promotionOrders.map(o=>{
-  const subject=subjects.find(x=>x.id===o.subject_id);
+  const subject=subjects.find(x=>Number(x.id)===Number(o.subject_id));
   const title=o.placement_type==='homepage'?'Promosi homepage':'Halaman '+(subject?.name||'mata pelajaran');
   const activeText=o.status==='active'&&o.ends_at?' · Berakhir '+date(o.ends_at):'';
   const proofForm=['awaiting_payment','rejected'].includes(o.status)
