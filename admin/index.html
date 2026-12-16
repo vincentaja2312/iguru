@@ -237,7 +237,7 @@ function showAdminLoginForm(message=''){
  $('adminResetError').textContent='';$('loginError').textContent='';
  $('forgotMessage').textContent=message;
 }
-async function showAdmin(){const{data:{user:adminUser}}=await sb.auth.getUser();supportAdminUserId=adminUser?.id||null;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');await refresh();return true}
+async function showAdmin(){const{data:{user:adminUser}}=await sb.auth.getUser();supportAdminUserId=adminUser?.id||null;const{data:ok,error}=await sb.rpc('is_temanles_admin');if(error||!ok){await sb.auth.signOut();$('loginPanel').classList.remove('hidden');$('denied').classList.remove('hidden');$('logout').classList.add('hidden');return false}$('loginPanel').classList.add('hidden');$('denied').classList.add('hidden');$('logout').classList.remove('hidden');$('app').classList.remove('hidden');await refresh();await loadSupportTickets();return true}
 async function init(){
  const{data:{session}}=await sb.auth.getSession();
  if(adminRecoveryPending){showAdminRecoveryForm();return}
@@ -818,7 +818,9 @@ async function refreshAdminSupportBadge(){
   sb.from('support_messages').select('ticket_id,sender_user_id,created_at').in('ticket_id',ids)
  ]);
  const readMap=new Map((reads||[]).map(r=>[r.ticket_id,new Date(r.last_read_at).getTime()]));
- const count=(msgs||[]).filter(m=>m.sender_user_id!==supportAdminUserId&&new Date(m.created_at).getTime()>(readMap.get(m.ticket_id)||0)).length;
+ const unread={};(msgs||[]).forEach(m=>{if(m.sender_user_id!==supportAdminUserId&&new Date(m.created_at).getTime()>(readMap.get(m.ticket_id)||0))unread[m.ticket_id]=(unread[m.ticket_id]||0)+1});
+ window.supportUnreadTicketCounts=unread;
+ const count=Object.values(unread).reduce((a,b)=>a+b,0);
  const b=$('supportNavBadge');b.textContent=count>99?'99+':String(count);b.style.display=count?'inline-block':'none';
 }
 async function loadSupportTickets(){
@@ -826,7 +828,7 @@ async function loadSupportTickets(){
  if(error){$('supportTickets').textContent='Gagal memuat tiket: '+error.message;return}
  supportRows=data||[];
  await refreshAdminSupportBadge();
- $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>'<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff':'')+'"><b>'+esc(t.subject)+'</b><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p><span class="pill '+(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'">'+({open:'Menunggu',in_progress:'Sedang ditangani',closed:'Selesai'}[t.status]||t.status)+'</span></article>').join(''):'<div class="empty">Belum ada tiket masuk.</div>';
+ $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>'<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff':'')+'"><b>'+esc(t.subject)+'</b><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p><span class="pill '+(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'">'+({open:'Menunggu',in_progress:'Sedang ditangani',closed:'Selesai'}[t.status]||t.status)+'</span>'+(window.supportUnreadTicketCounts?.[t.id]?'<span style="float:right;background:#ef233c;color:#fff;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:900">'+window.supportUnreadTicketCounts[t.id]+'</span>':'')+'</article>').join(''):'<div class="empty">Belum ada tiket masuk.</div>';
  document.querySelectorAll('[data-support-id]').forEach(x=>x.onclick=()=>openSupportTicket(x.dataset.supportId));
 }
 async function openSupportTicket(id){
