@@ -352,7 +352,7 @@ async function loadFeaturedTutors(){
  if(!target)return;
  try{
   const {data:tutors,error}=await supabase.from('tutor_profiles')
-   .select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_modes,city,district')
+   .select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_modes,teaching_levels,city,district')
    .eq('verification_status','approved').eq('is_published',true)
    .order('created_at',{ascending:false}).limit(6);
   if(error)throw error;
@@ -369,8 +369,9 @@ async function loadFeaturedTutors(){
   target.innerHTML=tutors.map((t,index)=>{
    const subs=[...new Set(subjects[t.user_id]||[])];
    const modes=(t.teaching_modes||[]).map(m=>m==='online'?'Online':m==='home_visit'?'Datang ke rumah':m);
+   const levels=(t.teaching_levels||[]).map(level=>'Jenjang '+level);
    const location=[t.city,t.district].filter(Boolean).join(', ');
-   const detail=[...subs,...modes,location].filter(Boolean).map(escapeHTML).join(' · ');
+   const detail=[...subs,...levels,...modes,location].filter(Boolean).map(escapeHTML).join(' · ');
    const bio=t.bio||t.headline||'Pengajar terverifikasi TemanLes.';
    const avatar=t.avatar_url?'<img src="'+escapeHTML(t.avatar_url)+'" alt="Foto '+escapeHTML(t.display_name||'pengajar')+'" loading="lazy">':['👩🏻‍🏫','👨🏻‍🏫','👩🏽‍🏫'][index%3];
    const price=t.hourly_rate==null?'Tarif belum diatur':'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+' / jam';const rating=ratingMap[t.user_id];const ratingLabel=rating?('★ '+Number(rating.average_rating).toFixed(1)+' ('+rating.reviewer_count+' siswa · '+rating.review_count+' sesi)'):'Belum ada rating';
@@ -399,7 +400,7 @@ async function searchPublicTutors(){
    if(!subject){publicResultsGrid.innerHTML='';publicResultsEmpty.hidden=false;publicResultsEmpty.textContent='Mata pelajaran ini belum tersedia.';return;}
    subjectId=subject.id;
   }
-  let query=supabase.from('tutor_profiles').select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_modes,city,district').eq('verification_status','approved').eq('is_published',true).order('created_at',{ascending:false});
+  let query=supabase.from('tutor_profiles').select('user_id,display_name,avatar_url,headline,bio,education,experience_years,hourly_rate,teaching_modes,teaching_levels,city,district').eq('verification_status','approved').eq('is_published',true).order('created_at',{ascending:false});
   if(modeValue)query=query.contains('teaching_modes',[modeValue]);
   if(locationValue)query=query.or('city.ilike.%'+locationValue+'%,district.ilike.%'+locationValue+'%');
   const {data:tutors,error}=await query;
@@ -418,7 +419,7 @@ async function searchPublicTutors(){
   const subjectMap={};(links||[]).forEach(link=>{{const n=link.subjects?.name;if(n)(subjectMap[link.tutor_user_id]??=[]).push(n)}});
   document.getElementById('searchResultsTitle').textContent=filtered.length+' pengajar ditemukan';
   document.getElementById('searchResultsSummary').textContent=[subjectName,modeValue==='online'?'Online':modeValue==='home_visit'?'Guru datang ke rumah':'',locationValue].filter(Boolean).join(' · ')||'Semua pengajar terverifikasi';
-  publicResultsGrid.innerHTML=filtered.map(t=>{const modes=(t.teaching_modes||[]).map(m=>m==='online'?'Online':m==='home_visit'?'Datang ke rumah':m);const subs=subjectMap[t.user_id]||[];const rv=ratingMap[t.user_id];const ratingLabel=rv?'★ '+Number(rv.average_rating).toFixed(1)+' ('+rv.reviewer_count+' siswa · '+rv.review_count+' sesi)':'Belum ada rating';return '<article class="public-tutor-card"><div class="public-tutor-top"><div class="public-tutor-avatar">'+(t.avatar_url?'<img src="'+escapeHTML(t.avatar_url)+'" alt="Foto '+escapeHTML(t.display_name||'pengajar')+'" loading="lazy">':'👩🏻‍🏫')+'</div><div><h3>'+escapeHTML(t.display_name||'Pengajar TemanLes')+'</h3><div class="subline">'+escapeHTML(t.headline||'Pengajar privat')+'</div></div></div><p>'+escapeHTML(t.bio||'Pengajar terverifikasi TemanLes. Hubungi melalui sistem booking untuk mengetahui detail sesi belajar.')+'</p><div class="public-tutor-tags">'+subs.map(s=>'<span>'+escapeHTML(s)+'</span>').join('')+modes.map(m=>'<span>'+escapeHTML(m)+'</span>').join('')+'</div><div class="subline">'+[t.city,t.district].filter(Boolean).map(escapeHTML).join(', ')+'</div><div class="public-tutor-bottom"><div><small>Tarif per jam</small><strong>'+rupiah(t.hourly_rate)+'</strong><small>'+escapeHTML(ratingLabel)+'</small></div><a class="btn btn-small" href="/dashboard.html">Lihat & booking →</a></div></article>'}).join('');
+  publicResultsGrid.innerHTML=filtered.map(t=>{const modes=(t.teaching_modes||[]).map(m=>m==='online'?'Online':m==='home_visit'?'Datang ke rumah':m);const levels=(t.teaching_levels||[]).map(level=>'Jenjang '+level);const subs=subjectMap[t.user_id]||[];const rv=ratingMap[t.user_id];const ratingLabel=rv?'★ '+Number(rv.average_rating).toFixed(1)+' ('+rv.reviewer_count+' siswa · '+rv.review_count+' sesi)':'Belum ada rating';return '<article class="public-tutor-card"><div class="public-tutor-top"><div class="public-tutor-avatar">'+(t.avatar_url?'<img src="'+escapeHTML(t.avatar_url)+'" alt="Foto '+escapeHTML(t.display_name||'pengajar')+'" loading="lazy">':'👩🏻‍🏫')+'</div><div><h3>'+escapeHTML(t.display_name||'Pengajar TemanLes')+'</h3><div class="subline">'+escapeHTML(t.headline||'Pengajar privat')+'</div></div></div><p>'+escapeHTML(t.bio||'Pengajar terverifikasi TemanLes. Hubungi melalui sistem booking untuk mengetahui detail sesi belajar.')+'</p><div class="public-tutor-tags">'+subs.map(s=>'<span>'+escapeHTML(s)+'</span>').join('')+levels.map(level=>'<span>'+escapeHTML(level)+'</span>').join('')+modes.map(m=>'<span>'+escapeHTML(m)+'</span>').join('')+'</div><div class="subline">'+[t.city,t.district].filter(Boolean).map(escapeHTML).join(', ')+'</div><div class="public-tutor-bottom"><div><small>Tarif per jam</small><strong>'+rupiah(t.hourly_rate)+'</strong><small>'+escapeHTML(ratingLabel)+'</small></div><a class="btn btn-small" href="/dashboard.html">Lihat & booking →</a></div></article>'}).join('');
  }catch(error){console.error('Pencarian pengajar gagal:',error);publicResultsGrid.innerHTML='';publicResultsEmpty.hidden=false;publicResultsEmpty.textContent='Katalog belum bisa dimuat: '+(error.message||'Terjadi kesalahan koneksi.');notify('Pencarian gagal dimuat. Coba beberapa saat lagi.');}
  finally{button.disabled=false;button.textContent='Cari pengajar →';}
 }
