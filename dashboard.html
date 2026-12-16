@@ -91,6 +91,7 @@ import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');
 const $=id=>document.getElementById(id);let user,profile,subjects=[],tutorProfile=null,tutorAvatarUrl=null;
 function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
+if('Notification' in window&&Notification.permission==='default'){document.addEventListener('pointerdown',()=>{if(Notification.permission==='default')Notification.requestPermission()},{once:true})}
 function calendarStamp(d){return new Date(d).toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}Z$/,'Z')}
 function calendarText(v=''){return String(v).replace(/\\\\/g,'\\\\\\\\').replace(/\\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;')}
 function addToGoogleCalendar(x){
