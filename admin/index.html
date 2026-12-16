@@ -48,6 +48,16 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 .pill{border-radius:20px}
 .toast{border-radius:14px;background:#172554}
 
+/* Customer Service chat styling: match TemanLes colorful chat */
+#supportMessages{background:radial-gradient(ellipse at 5% 10%,#e8f1ff 0,transparent 42%),radial-gradient(ellipse at 95% 90%,#ffeaf2 0,transparent 38%),linear-gradient(145deg,#f8f7ff,#f2f8ff 52%,#fff7fb)!important}
+.support-bubble{max-width:82%;margin:12px 0;padding:13px 16px;border:1px solid #dce8f5;border-radius:17px 17px 17px 6px;background:linear-gradient(135deg,#fff 0%,#f0f8ff 100%);box-shadow:0 5px 16px #4b75a510;overflow-wrap:anywhere;color:#202b45}
+.support-bubble:nth-child(3n){background:linear-gradient(135deg,#fff 0%,#fff3ed 100%);border-color:#f5dfd2}
+.support-bubble.mine{margin-left:auto;border:1px solid #6575ff;border-radius:17px 17px 6px 17px;background:linear-gradient(135deg,#4567f5 0%,#7852e9 100%);color:#fff;box-shadow:0 7px 18px #6259e533}
+.support-bubble small{display:block;margin-top:6px;font-size:10px;color:#6b7280}
+.support-bubble.mine small{color:#e5e8ff}
+#supportReply{border:1px solid #dfe4f2;border-radius:12px;padding:12px;font:inherit;min-height:48px;resize:vertical}
+#supportReply:focus{outline:none;border-color:#8d83f5;box-shadow:0 0 0 3px #8d83f51c}
+@media(max-width:760px){#supportTab>div{grid-template-columns:1fr!important}#supportMessages{max-height:48vh!important;min-height:260px!important}}
 /* Mobile-friendly Indonesian expense date field */
 .expense-date-wrap{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;position:relative}
 .expense-date-wrap .expense-date-text{min-width:0;height:52px;margin:8px 0 14px;padding:13px 14px;font-size:16px!important;letter-spacing:.02em}
@@ -816,10 +826,11 @@ async function loadSupportMessages(){
  if(error){$('supportMessages').textContent='Gagal memuat pesan: '+error.message;return}
  const ids=[...new Set((data||[]).map(m=>m.sender_user_id))];let names={};
  if(ids.length){const{data:ps}=await sb.from('profiles').select('id,full_name').in('id',ids);(ps||[]).forEach(p=>names[p.id]=p.full_name||'Pengguna')}
- $('supportMessages').innerHTML=data?.length?data.map(m=>'<div style="max-width:82%;margin:9px 0 9px '+(m.sender_user_id===supportAdminUserId?'auto':'0')+';padding:12px;border-radius:14px;background:'+(m.sender_user_id===supportAdminUserId?'#e9edff':'#fff')+';border:1px solid #e5e9f5;overflow-wrap:anywhere">'+esc(m.body).replace(/\n/g,'<br>')+'<small style="display:block;margin-top:6px;color:#718096">'+esc(m.sender_user_id===supportAdminUserId?'CS':names[m.sender_user_id]||'Pengguna')+' · '+supportDate(m.created_at)+'</small></div>').join(''):'<div class="empty">Belum ada pesan.</div>';
+ $('supportMessages').innerHTML=data?.length?data.map(m=>'<div class="support-bubble '+(m.sender_user_id===supportAdminUserId?'mine':'')+'">'+esc(m.body).replace(/\n/g,'<br>')+'<small>'+esc(m.sender_user_id===supportAdminUserId?'CS':names[m.sender_user_id]||'Pengguna')+' · '+supportDate(m.created_at)+'</small></div>').join(''):'<div class="empty">Belum ada pesan.</div>';
  $('supportMessages').scrollTop=$('supportMessages').scrollHeight;
 }
-$('supportReplyForm').onsubmit=async e=>{e.preventDefault();if(!activeSupport||activeSupport.status==='closed')return;const body=$('supportReply').value.trim();if(!body)return;const{error}=await sb.from('support_messages').insert({ticket_id:activeSupport.id,sender_user_id:supportAdminUserId,body});if(error){toast('Gagal mengirim: '+error.message);return}$('supportReply').value='';await loadSupportMessages();await loadSupportTickets()};
+$('supportReplyForm').onsubmit=async e=>{e.preventDefault();if(!activeSupport||activeSupport.status==='closed')return;const body=$('supportReply').value.trim();if(!body)return;$('supportSend').disabled=true;const{error}=await sb.from('support_messages').insert({ticket_id:activeSupport.id,sender_user_id:supportAdminUserId,body});if(error){toast('Gagal mengirim: '+error.message);$('supportSend').disabled=false;return}if(activeSupport.status==='open'){const{error:statusError}=await sb.from('support_tickets').update({status:'in_progress'}).eq('id',activeSupport.id);if(statusError)toast('Pesan terkirim, status belum berubah: '+statusError.message)}$('supportReply').value='';$('supportSend').disabled=false;await loadSupportTickets();activeSupport=supportRows.find(t=>t.id===activeSupport.id)||activeSupport;await openSupportTicket(activeSupport.id)};
+$('supportReply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('supportReplyForm').requestSubmit()}});
 $('supportToggle').onclick=async()=>{if(!activeSupport)return;const id=activeSupport.id,status=activeSupport.status==='closed'?'open':'closed';const{error}=await sb.from('support_tickets').update({status}).eq('id',id);if(error){toast(error.message);return}await loadSupportTickets();activeSupport=supportRows.find(t=>t.id===id);if(activeSupport)await openSupportTicket(id);toast(status==='closed'?'Tiket ditutup.':'Tiket dibuka kembali.')};
 
 $('logout').onclick=async()=>{await sb.auth.signOut();location.href='/'};init();</script></body></html>
