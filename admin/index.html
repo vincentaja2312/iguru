@@ -56,7 +56,7 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 .slide-row h3{margin:0 0 6px}.slide-status{display:inline-block;font-size:10px;font-weight:800;padding:5px 9px;border-radius:30px;background:#e5f7ed;color:#18714c}.slide-status.off{background:#fff0ef;color:#af4a43}
 .slide-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 @media(max-width:680px){.slide-form-grid{grid-template-columns:1fr}.slide-field.full{grid-column:auto}.slide-row{grid-template-columns:1fr}.slide-row img{width:100%;max-width:240px}}
-</style></head><body><header class="top"><div class="topin"><div class="brand">TemanLes <span style="font-weight:400;font-size:12px;opacity:.75">ADMIN</span></div><button class="btn gray hidden" id="logout">Keluar</button></div></header><main class="wrap"><section id="loginPanel" class="card login-card"><h1 id="loginHeading">Masuk Admin TemanLes</h1><p class="muted" id="loginDescription">Login menggunakan akun administrator TemanLes.</p><form id="adminLoginForm"><label for="adminEmail">Email</label><input class="login-field" id="adminEmail" type="email" autocomplete="username" required placeholder="Email admin"><label for="adminPassword">Password</label><input class="login-field" id="adminPassword" type="password" autocomplete="current-password" required placeholder="Password" minlength="6"><button type="button" class="auth-link" id="adminForgotBtn">Lupa password?</button><p id="loginError" class="login-error" role="alert"></p><p id="forgotMessage" class="login-info" role="status"></p><button class="btn" id="loginSubmit" type="submit" style="width:100%">Masuk ke Admin</button></form><form id="adminPasswordResetForm" class="hidden"><label for="adminNewPassword">Password baru</label><input class="login-field" id="adminNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter"><label for="adminConfirmPassword">Konfirmasi password baru</label><input class="login-field" id="adminConfirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Ulangi password baru"><p id="adminResetError" class="login-error" role="alert"></p><button class="btn" id="adminResetSubmit" type="submit" style="width:100%">Simpan password baru</button><button type="button" class="auth-back" id="adminResetBack">Kembali ke login admin</button></form></section><div id="denied" class="card hidden"><h2>Akses admin belum tersedia</h2><p class="muted">Akun ini belum terdaftar sebagai administrator TemanLes. Hubungi superadmin untuk diberikan akses.</p><a href="/dashboard.html">Kembali ke dashboard</a></div><div id="app" class="hidden"><h1 style="color:#102b52;margin:0 0 5px">Panel administrasi</h1><p class="muted" style="margin-top:0">Kelola pengajar, pengguna, booking, dan mata pelajaran.</p><div class="stats"><div class="stat"><small>Total pengguna</small><strong id="sUsers">—</strong></div><div class="stat"><small>Pengajar</small><strong id="sTutors">—</strong></div><div class="stat"><small>Menunggu verifikasi</small><strong id="sPending">—</strong></div><div class="stat"><small>Total booking</small><strong id="sBookings">—</strong></div></div><div class="tabs"><button class="active" data-tab="tutors">Verifikasi pengajar</button><button data-tab="users">Pengguna</button><button data-tab="bookings">Booking</button><button data-tab="subjects">Mata pelajaran</button><button data-tab="heroSlides">Slider homepage</button><button data-tab="blog">Blog</button><button data-tab="finance">Pembukuan</button></div><section id="tutorsTab" class="card"><h2>Pengajuan pengajar</h2><div id="tutorsList" class="muted">Memuat...</div></section><section id="usersTab" class="card hidden"><h2>Daftar pengguna</h2><div id="usersList">Memuat...</div></section><section id="bookingsTab" class="card hidden"><h2>Seluruh booking</h2><div id="bookingsList">Memuat...</div></section><section id="subjectsTab" class="card hidden">
+</style></head><body><header class="top"><div class="topin"><div class="brand">TemanLes <span style="font-weight:400;font-size:12px;opacity:.75">ADMIN</span></div><button class="btn gray hidden" id="logout">Keluar</button></div></header><main class="wrap"><section id="loginPanel" class="card login-card"><h1 id="loginHeading">Masuk Admin TemanLes</h1><p class="muted" id="loginDescription">Login menggunakan akun administrator TemanLes.</p><form id="adminLoginForm"><label for="adminEmail">Email</label><input class="login-field" id="adminEmail" type="email" autocomplete="username" required placeholder="Email admin"><label for="adminPassword">Password</label><input class="login-field" id="adminPassword" type="password" autocomplete="current-password" required placeholder="Password" minlength="6"><button type="button" class="auth-link" id="adminForgotBtn">Lupa password?</button><p id="loginError" class="login-error" role="alert"></p><p id="forgotMessage" class="login-info" role="status"></p><button class="btn" id="loginSubmit" type="submit" style="width:100%">Masuk ke Admin</button></form><form id="adminPasswordResetForm" class="hidden"><label for="adminNewPassword">Password baru</label><input class="login-field" id="adminNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter"><label for="adminConfirmPassword">Konfirmasi password baru</label><input class="login-field" id="adminConfirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Ulangi password baru"><p id="adminResetError" class="login-error" role="alert"></p><button class="btn" id="adminResetSubmit" type="submit" style="width:100%">Simpan password baru</button><button type="button" class="auth-back" id="adminResetBack">Kembali ke login admin</button></form></section><div id="denied" class="card hidden"><h2>Akses admin belum tersedia</h2><p class="muted">Akun ini belum terdaftar sebagai administrator TemanLes. Hubungi superadmin untuk diberikan akses.</p><a href="/dashboard.html">Kembali ke dashboard</a></div><div id="app" class="hidden"><h1 style="color:#102b52;margin:0 0 5px">Panel administrasi</h1><p class="muted" style="margin-top:0">Kelola pengajar, pengguna, booking, dan mata pelajaran.</p><div class="stats"><div class="stat"><small>Total pengguna</small><strong id="sUsers">—</strong></div><div class="stat"><small>Pengajar</small><strong id="sTutors">—</strong></div><div class="stat"><small>Menunggu verifikasi</small><strong id="sPending">—</strong></div><div class="stat"><small>Total booking</small><strong id="sBookings">—</strong></div></div><div class="tabs"><button class="active" data-tab="tutors">Verifikasi pengajar</button><button data-tab="users">Pengguna</button><button data-tab="bookings">Booking</button><button data-tab="subjects">Mata pelajaran</button><button data-tab="heroSlides">Slider homepage</button><button data-tab="blog">Blog</button><button data-tab="finance">Pembukuan</button><button data-tab="promotions">Promosi berbayar</button></div><section id="tutorsTab" class="card"><h2>Pengajuan pengajar</h2><div id="tutorsList" class="muted">Memuat...</div></section><section id="usersTab" class="card hidden"><h2>Daftar pengguna</h2><div id="usersList">Memuat...</div></section><section id="bookingsTab" class="card hidden"><h2>Seluruh booking</h2><div id="bookingsList">Memuat...</div></section><section id="subjectsTab" class="card hidden">
   <div class="slide-toolbar">
     <div><h2 style="margin-bottom:4px">Kelola Mata Pelajaran</h2><p class="muted" style="margin-top:0">Tambah, edit, aktif/nonaktifkan, dan hapus mata pelajaran.</p></div>
     <button class="btn" type="button" id="subjectNewBtn">+ Tambah mata pelajaran</button>
@@ -178,8 +178,23 @@ body{background:radial-gradient(circle at 0 0,#fff0e3,transparent 30%),#f7f7ff;c
 <div class="slide-field" style="display:flex;align-items:end;padding-bottom:11px"><label style="display:flex;align-items:center;gap:8px"><input id="slideActive" type="checkbox" checked style="width:18px;height:18px"> Aktifkan slide di homepage</label></div>
 </div><div class="actions"><button class="btn" id="saveSlideBtn" type="submit">Simpan slide</button><button class="btn gray" id="cancelSlideBtn" type="button">Batal / slide baru</button></div></form></div>
 <div><h3>Daftar slide</h3><div id="homepageSlidesList" class="muted">Memuat slide...</div></div>
+</section>
+<section id="promotionsTab" class="card hidden">
+ <div class="slide-toolbar"><div><h2 style="margin-bottom:4px">Promosi berbayar tutor</h2><p class="muted" style="margin-top:0">Periksa bukti transfer, aktifkan penempatan setelah pembayaran tervalidasi, dan atur rekening tujuan.</p></div><button class="btn gray" id="promotionRefresh" type="button">Muat ulang</button></div>
+ <div class="item">
+  <h3>Rekening pembayaran promosi</h3>
+  <form id="promotionSettingsForm">
+   <label for="promotionBankName">Nama bank / penyedia pembayaran</label><input class="login-field" id="promotionBankName" maxlength="80" placeholder="Contoh: BCA / Bank Central Asia">
+   <label for="promotionAccountName">Nama pemilik rekening</label><input class="login-field" id="promotionAccountName" maxlength="120" placeholder="Nama pemilik rekening">
+   <label for="promotionAccountNumber">Nomor rekening / nomor tujuan</label><input class="login-field" id="promotionAccountNumber" maxlength="80" placeholder="Nomor rekening atau nomor tujuan">
+   <label for="promotionInstructions">Instruksi pembayaran</label><textarea class="login-field" id="promotionInstructions" rows="3" maxlength="600" placeholder="Instruksi transfer untuk tutor"></textarea>
+   <div class="actions"><button class="btn" type="submit" id="promotionSettingsSave">Simpan rekening dan instruksi</button><span id="promotionSettingsStatus" class="muted" role="status"></span></div>
+  </form>
+ </div>
+ <div class="item"><div class="stats"><div class="stat"><small>Menunggu pembayaran / bukti</small><strong id="promotionPendingCount">0</strong></div><div class="stat"><small>Promosi aktif</small><strong id="promotionActiveCount">0</strong></div><div class="stat"><small>Total pesanan</small><strong id="promotionTotalCount">0</strong></div></div></div>
+ <div class="item"><h3>Daftar pesanan promosi</h3><div id="promotionOrderList" class="muted">Memuat pesanan...</div></div>
 </section></div></main><div class="toast" id="toast"></div>
-<script type="module">import{createClient}from'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');const $=x=>document.getElementById(x);let users=[],tutors=[],bookings=[],subjects=[],homepageSlides=[],ratingSummaries=[],standardCommissionRate=0.15,promoCommissionRate=0.10;function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}function dt(s){return new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}function pill(s){return '<span class="pill '+s+'">'+({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',suspended:'Ditangguhkan',requested:'Menunggu',accepted:'Diterima',completed:'Selesai',cancelled:'Dibatalkan',expired:'Kedaluwarsa'}[s]||s)+'</span>'}
+<script type="module">import{createClient}from'https://esm.sh/@supabase/supabase-js@2';const sb=createClient('https://zhwnhauqghartdrtpzjz.supabase.co','sb_publishable_WMkDYj3bmS9JkKofyYllvw_bnTBaO1C');const $=x=>document.getElementById(x);let users=[],tutors=[],bookings=[],subjects=[],homepageSlides=[],ratingSummaries=[],promotionOrders=[],promotionSettings=null,standardCommissionRate=0.15,promoCommissionRate=0.10;function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}function dt(s){return new Date(s).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'})}function pill(s){return '<span class="pill '+s+'">'+({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',suspended:'Ditangguhkan',requested:'Menunggu',accepted:'Diterima',completed:'Selesai',cancelled:'Dibatalkan',expired:'Kedaluwarsa'}[s]||s)+'</span>'}
 let adminRecoveryPending=new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery';
 function showAdminRecoveryForm(){
  adminRecoveryPending=true;
@@ -251,17 +266,21 @@ async function refresh(){
   sb.from('bookings').select('*').order('created_at',{ascending:false}).limit(300),
   sb.from('subjects').select('*').order('name'),
   sb.from('tutor_rating_summary').select('tutor_user_id,average_rating,reviewer_count,review_count'),
-  sb.from('finance_settings').select('standard_commission_rate,promo_commission_rate').eq('id',true).maybeSingle()
+  sb.from('finance_settings').select('standard_commission_rate,promo_commission_rate').eq('id',true).maybeSingle(),
+  sb.from('tutor_promotion_orders').select('*').order('created_at',{ascending:false}).limit(300),
+  sb.from('tutor_promotion_settings').select('*').eq('id',true).maybeSingle()
  ]);
  for(const r of results)if(r.error){toast(r.error.message);return}
  [users,tutors,bookings,subjects]=results.slice(0,4).map(r=>r.data||[]);
  ratingSummaries=results[4].data||[];
  standardCommissionRate=Number(results[5].data?.standard_commission_rate??0.15);
  promoCommissionRate=Number(results[5].data?.promo_commission_rate??0.10);
+ promotionOrders=results[6].data||[];
+ promotionSettings=results[7].data||null;
  $('sUsers').textContent=users.length;$('sTutors').textContent=tutors.length;
  $('sPending').textContent=tutors.filter(t=>t.verification_status==='pending').length;
  $('sBookings').textContent=bookings.length;
- render();await loadHomepageSlides();
+ render();renderPromotionOrders();await loadHomepageSlides();
 }
 function tutorRatingAndCommission(t){
  const r=ratingSummaries.find(x=>x.tutor_user_id===t.user_id);
@@ -286,6 +305,57 @@ function tutorRatingAndCommission(t){
  const promoScore=t.commission_promo_rating==null?'':(' · Rating evaluasi '+Number(t.commission_promo_rating).toFixed(2)+'/5 dari '+Number(t.commission_promo_unique_students||0)+' siswa unik');
  return '<p><strong>Rating:</strong> '+esc(ratingText)+'</p><p><strong>Skema komisi:</strong> '+esc(promoText)+esc(promoScore)+'</p>';
 }
+
+function promotionStatusLabel(o){
+ if(o.status==='active'&&o.ends_at&&new Date(o.ends_at)<=new Date())return 'Kedaluwarsa';
+ return ({awaiting_payment:'Menunggu pembayaran',payment_submitted:'Bukti dikirim · periksa',active:'Aktif',rejected:'Ditolak',expired:'Kedaluwarsa',cancelled:'Dibatalkan'})[o.status]||o.status;
+}
+function renderPromotionOrders(){
+ const box=$('promotionOrderList');if(!box)return;
+ $('promotionPendingCount').textContent=promotionOrders.filter(o=>['awaiting_payment','payment_submitted'].includes(o.status)).length;
+ $('promotionActiveCount').textContent=promotionOrders.filter(o=>o.status==='active'&&o.ends_at&&new Date(o.ends_at)>new Date()).length;
+ $('promotionTotalCount').textContent=promotionOrders.length;
+ if(promotionSettings){
+  $('promotionBankName').value=promotionSettings.bank_name||'';
+  $('promotionAccountName').value=promotionSettings.account_name||'';
+  $('promotionAccountNumber').value=promotionSettings.account_number||'';
+  $('promotionInstructions').value=promotionSettings.payment_instructions||'';
+ }
+ if(!promotionOrders.length){box.innerHTML='<div class="empty">Belum ada pesanan promosi.</div>';return;}
+ const userMap=new Map(users.map(u=>[u.id,u]));
+ const tutorMap=new Map(tutors.map(t=>[t.user_id,t]));
+ const subjectMap=new Map(subjects.map(x=>[Number(x.id),x.name]));
+ box.innerHTML=promotionOrders.map(o=>{
+  const user=userMap.get(o.tutor_user_id),tutor=tutorMap.get(o.tutor_user_id);
+  const packageName=o.placement_type==='homepage'?'Homepage':'Halaman '+(subjectMap.get(Number(o.subject_id))||'mata pelajaran');
+  const expired=o.status==='active'&&o.ends_at&&new Date(o.ends_at)<=new Date();
+  const proof=o.proof_path?'<button class="btn gray" type="button" data-promotion-proof="'+o.id+'">Lihat bukti transfer</button>':'<span class="muted">Bukti belum diunggah</span>';
+  const actions=o.status==='payment_submitted'
+   ? '<div class="actions"><button class="btn" type="button" data-promotion-action="active" data-promotion-id="'+o.id+'">Verifikasi & aktifkan 30 hari</button><button class="btn red" type="button" data-promotion-action="rejected" data-promotion-id="'+o.id+'">Tolak bukti</button></div>'
+   : o.status==='active'&&!expired?'<div class="actions"><button class="btn gray" type="button" data-promotion-action="cancelled" data-promotion-id="'+o.id+'">Hentikan promosi</button></div>':'';
+  return '<article class="item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>'+esc(user?.full_name||tutor?.display_name||'Tutor')+' · '+esc(packageName)+'</h3><span class="pill">'+esc(expired?'Kedaluwarsa':promotionStatusLabel(o))+'</span></div><p>Nominal: <strong>Rp '+Number(o.price_amount).toLocaleString('id-ID')+'</strong> · Durasi '+Number(o.duration_days)+' hari</p><p>Dibuat '+dt(o.created_at)+(o.starts_at?' · Mulai '+dt(o.starts_at):'')+(o.ends_at?' · Berakhir '+dt(o.ends_at):'')+'</p><p>Kontak tutor: '+esc(user?.phone||'Nomor belum tersedia')+'</p>'+(o.transfer_reference?'<p>Referensi transfer: '+esc(o.transfer_reference)+'</p>':'')+(o.admin_note?'<p>Catatan: '+esc(o.admin_note)+'</p>':'')+'<div class="actions">'+proof+'</div>'+actions+'</article>';
+ }).join('');
+}
+async function savePromotionSettings(e){
+ e.preventDefault();const btn=$('promotionSettingsSave'),status=$('promotionSettingsStatus');
+ btn.disabled=true;status.textContent='Menyimpan...';
+ const payload={
+  bank_name:$('promotionBankName').value.trim()||null,
+  account_name:$('promotionAccountName').value.trim()||null,
+  account_number:$('promotionAccountNumber').value.trim()||null,
+  payment_instructions:$('promotionInstructions').value.trim()||'Transfer sesuai detail rekening TemanLes, lalu unggah bukti pembayaran.',
+  updated_at:new Date().toISOString()
+ };
+ try{
+  const{error}=await sb.from('tutor_promotion_settings').update(payload).eq('id',true);
+  if(error)throw error;
+  status.textContent='Tersimpan.';toast('Rekening dan instruksi pembayaran diperbarui.');await refresh();
+ }catch(e){status.textContent='Gagal menyimpan.';toast(e.message||'Gagal menyimpan pengaturan promosi.')}
+ finally{btn.disabled=false}
+}
+$('promotionSettingsForm').addEventListener('submit',savePromotionSettings);
+$('promotionRefresh').addEventListener('click',refresh);
+
 function render(){const pnames=new Map(users.map(u=>[u.id,u.full_name||'Pengguna']));$('tutorsList').innerHTML=tutors.length?tutors.map(t=>'<article class="item"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>'+esc(t.display_name)+'</h3>'+pill(t.verification_status)+'</div><p>'+esc(t.headline||'Pengajar')+' · Kelas online</p><p>'+esc(t.education||'Pendidikan belum diisi')+' · Pengalaman '+t.experience_years+' tahun</p><p><strong>Jenjang diajar:</strong> '+esc((t.teaching_levels||[]).join(' · ')||'Belum dipilih')+'</p><p>'+esc(t.bio||'Tidak ada deskripsi')+'</p><p>Tarif: '+(t.hourly_rate?'Rp '+Number(t.hourly_rate).toLocaleString('id-ID')+'/jam':'Belum ditentukan')+' · Kelas online</p>'+tutorRatingAndCommission(t)+(t.cv_file_path?'<p>CV: '+esc(t.cv_file_name||'CV tersedia')+' · <button class="btn gray" data-cv="'+t.user_id+'">Lihat CV</button></p>':'<p>CV belum diunggah.</p>')+'<div class="actions">'+(t.verification_status==='approved'?'':'<button class="btn" data-review="'+t.user_id+'" data-status="approved">Setujui & publikasikan</button>')+'<button class="btn red" data-review="'+t.user_id+'" data-status="rejected">Tolak</button><button class="btn gray" data-review="'+t.user_id+'" data-status="suspended">Tangguhkan</button>'+(t.is_published?'<button class="btn gray" data-publish="'+t.user_id+'" data-value="false">Sembunyikan</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada pengajuan pengajar.</div>';
 const userGroups=[{key:'student',label:'Murid',icon:'🎓'},{key:'tutor',label:'Guru',icon:'👩‍🏫'},{key:'parent',label:'Orang tua',icon:'👨‍👩‍👧'}];
 $('usersList').innerHTML=userGroups.map(g=>{const list=users.filter(u=>u.account_type===g.key);return '<section class="item" style="margin:16px 0;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>'+g.icon+' '+g.label+'</h3><span class="pill">'+list.length+' terdaftar</span></div>'+(list.length?list.map(u=>'<div class="item" style="background:#fafbff"><h3>'+esc(u.full_name||'Tanpa nama')+'</h3><p>'+esc(u.account_type)+' · '+esc(u.id)+'</p><p>Bergabung '+dt(u.created_at)+'</p></div>').join(''):'<div class="empty">Belum ada '+g.label.toLowerCase()+' yang mendaftar.</div>')+'</section>'}).join('');
@@ -344,13 +414,31 @@ $('subjectForm').addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent=$('subjectId').value?'Simpan perubahan':'Simpan mata pelajaran'}
 });
 
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['tutors','users','bookings','subjects','heroSlides','blog','finance'].forEach(k=>$(k+'Tab').classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='heroSlides')loadHomepageSlides();if(b.dataset.tab==='blog')loadBlog();if(b.dataset.tab==='finance')loadFinance()}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['tutors','users','bookings','subjects','heroSlides','blog','finance','promotions'].forEach(k=>$(k+'Tab').classList.toggle('hidden',k!==b.dataset.tab));if(b.dataset.tab==='heroSlides')loadHomepageSlides();if(b.dataset.tab==='blog')loadBlog();if(b.dataset.tab==='finance')loadFinance();if(b.dataset.tab==='promotions')renderPromotionOrders()}));
 document.addEventListener('click',async e=>{
  const r=e.target.closest('[data-review]'),p=e.target.closest('[data-publish]');
  const subjectToggle=e.target.closest('[data-subject-toggle]');
  const subjectEdit=e.target.closest('[data-subject-edit]');
  const subjectDelete=e.target.closest('[data-subject-delete]');
  const cv=e.target.closest('[data-cv]');
+ const promoProof=e.target.closest('[data-promotion-proof]');
+ const promoAction=e.target.closest('[data-promotion-action]');
+ if(promoProof){
+  const w=window.open('about:blank','_blank');
+  const order=promotionOrders.find(x=>x.id===promoProof.dataset.promotionProof);
+  if(!order?.proof_path){if(w)w.close();toast('Bukti pembayaran belum tersedia.');return;}
+  const{data,error}=await sb.storage.from('tutor-promotion-proofs').createSignedUrl(order.proof_path,3600);
+  if(error){if(w)w.close();toast(error.message)}else if(w)w.location=data.signedUrl;else toast('Izinkan pop-up untuk membuka bukti pembayaran.');
+ }
+ if(promoAction){
+  const id=promoAction.dataset.promotionId,status=promoAction.dataset.promotionAction;
+  const order=promotionOrders.find(x=>x.id===id);
+  const note=status==='rejected'?'Bukti pembayaran belum dapat diverifikasi. Silakan hubungi admin.':status==='cancelled'?'Promosi dihentikan oleh admin.':(order?.admin_note||null);
+  if(status==='active'&&!confirm('Aktifkan promosi ini selama 30 hari mulai sekarang?'))return;
+  if(status==='rejected'&&!confirm('Tolak bukti pembayaran untuk pesanan ini?'))return;
+  const{error}=await sb.from('tutor_promotion_orders').update({status,admin_note:note}).eq('id',id);
+  if(error)toast(error.message);else{toast(status==='active'?'Promosi berhasil diaktifkan.':status==='rejected'?'Bukti ditolak.':'Promosi dihentikan.');await refresh()}
+ }
  if(cv){
   const w=window.open('about:blank','_blank');
   const{data,error}=await sb.storage.from('tutor-cvs').createSignedUrl(cv.dataset.cv+'/cv.pdf',3600);
