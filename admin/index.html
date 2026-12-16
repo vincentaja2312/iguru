@@ -856,5 +856,8 @@ $('supportReplyForm').onsubmit=async e=>{e.preventDefault();if(!activeSupport||a
 $('supportReply').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('supportReplyForm').requestSubmit()}});
 $('supportToggle').onclick=async()=>{if(!activeSupport)return;const id=activeSupport.id,status=activeSupport.status==='closed'?'open':'closed';const{error}=await sb.from('support_tickets').update({status}).eq('id',id);if(error){toast(error.message);return}await loadSupportTickets();activeSupport=supportRows.find(t=>t.id===id);if(activeSupport)await openSupportTicket(id);toast(status==='closed'?'Tiket ditutup.':'Tiket dibuka kembali.')};
 
-sb.channel('admin-support-message-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},()=>{if(supportRows.length)loadSupportTickets()}).subscribe();
+const adminSupportFeed=sb.channel('admin-support-live-feed')
+ .on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},()=>loadSupportTickets())
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},()=>{loadSupportTickets();if(activeSupport)loadSupportMessages()})
+ .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Customer Service realtime:',status)});
 $('logout').onclick=async()=>{await sb.auth.signOut();location.href='/'};init();</script></body></html>
