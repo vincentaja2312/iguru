@@ -847,7 +847,7 @@ document.addEventListener('click',async e=>{
 });
 
 
-let supportRows=[],activeSupport=null,supportChannel=null,supportAdminUserId=null;
+var supportRows=[],activeSupport=null,supportChannel=null,supportAdminUserId=null;
 const supportDate=v=>new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'});
 async function markAdminSupportRead(ticketId){
  if(!supportAdminUserId||!ticketId)return;
