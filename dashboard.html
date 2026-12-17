@@ -514,7 +514,7 @@ async function loadBookings(){await refreshUnreadChatCounts();const isTutor=prof
   location.href=data.redirect_url;
  }catch(err){toast(err.message||'Gagal membuat pembayaran.');b.disabled=false;b.textContent='Coba bayar lagi'}
 }));
-document.querySelectorAll('[data-refresh-payment]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Memeriksa...';await loadBookings();toast('Status pembayaran diperbarui.');}));
+document.querySelectorAll('[data-refresh-payment]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;b.textContent='Memeriksa...';try{const{data,error}=await sb.functions.invoke('sync-midtrans-payment',{body:{booking_id:b.dataset.refreshPayment}});if(error)throw error;if(data?.error)throw new Error(data.error);await loadBookings();if(data?.status==='paid')toast('Pembayaran berhasil diverifikasi Midtrans.');else toast('Status Midtrans: '+(data?.transaction_status||data?.status||'pending')+'. '+(data?.message||'Belum ada konfirmasi lunas.'));}catch(err){toast(err.message||'Gagal memeriksa status pembayaran.');}finally{b.disabled=false;b.textContent='Cek status pembayaran';}}));
 document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{
  if(b.dataset.next==='cancelled'){
   const booking=rows.find(x=>x.id===b.dataset.status);if(!booking)return;
