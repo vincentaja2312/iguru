@@ -884,8 +884,13 @@ async function loadSupportTickets(){
  if(error){$('supportTickets').textContent='Gagal memuat tiket: '+error.message;return}
  supportRows=data||[];
  if(selectedId){const latest=supportRows.find(t=>t.id===selectedId);if(latest)activeSupport=latest}
+ const ticketUserIds=[...new Set(supportRows.map(t=>t.user_id).filter(Boolean))];let ticketUsers={};
+ if(ticketUserIds.length){const{data:ups}=await sb.from('profiles').select('id,full_name,account_type').in('id',ticketUserIds);(ups||[]).forEach(p=>ticketUsers[p.id]=p)}
+ supportRows.forEach(t=>t._requester=ticketUsers[t.user_id]||null);
+ if(activeSupport)activeSupport._requester=ticketUsers[activeSupport.user_id]||activeSupport._requester||null;
  await refreshAdminSupportBadge();
- $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>'<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff;box-shadow:0 0 0 1px #315cff inset':'')+'"><b>'+esc(t.subject)+'</b><p style="margin:4px 0;color:#315cff;font-weight:800;font-size:11px">'+esc(t.ticket_number||'Nomor tiket')+'</p><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p><span class="pill '+(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'">'+({open:'Menunggu',in_progress:'Sedang ditangani',closed:'Selesai'}[t.status]||t.status)+'</span>'+(window.supportUnreadTicketCounts?.[t.id]?'<span style="float:right;background:#ef233c;color:#fff;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:900">'+window.supportUnreadTicketCounts[t.id]+'</span>':'')+'</article>').join(''):'<div class="empty">Belum ada tiket masuk.</div>';
+ const roleLabel=p=>p?.account_type==='tutor'?'Guru':p?.account_type==='student'?'Siswa':p?.account_type==='admin'?'Admin':'Pengguna';
+ $('supportTickets').innerHTML=supportRows.length?supportRows.map(t=>{const p=t._requester;return '<article class="item" data-support-id="'+t.id+'" style="cursor:pointer;'+(activeSupport?.id===t.id?'border-color:#315cff;background:#f4f6ff;box-shadow:0 0 0 1px #315cff inset':'')+'"><b>'+esc(t.subject)+'</b><p style="margin:4px 0;color:#315cff;font-weight:800;font-size:11px">'+esc(t.ticket_number||'Nomor tiket')+'</p><p style="margin:4px 0;color:#34445f;font-size:12px;font-weight:800">'+esc(roleLabel(p))+' · '+esc(p?.full_name||'Nama belum tersedia')+'</p><p>'+esc(t.category)+' · '+supportDate(t.updated_at)+'</p><span class="pill '+(t.status==='open'?'pending':t.status==='in_progress'?'approved':'completed')+'">'+({open:'Menunggu',in_progress:'Sedang ditangani',closed:'Selesai'}[t.status]||t.status)+'</span>'+(window.supportUnreadTicketCounts?.[t.id]?'<span style="float:right;background:#ef233c;color:#fff;border-radius:20px;padding:3px 7px;font-size:10px;font-weight:900">'+window.supportUnreadTicketCounts[t.id]+'</span>':'')+'</article>'}).join(''):'<div class="empty">Belum ada tiket masuk.</div>';
  document.querySelectorAll('[data-support-id]').forEach(x=>x.onclick=()=>openSupportTicket(x.dataset.supportId));
 }
 $('supportBackToTickets').onclick=()=>{$('supportTab').classList.remove('mobile-chat-open')};
@@ -896,7 +901,8 @@ async function openSupportTicket(id){
  if(window.matchMedia('(max-width: 760px)').matches)$('supportTab').classList.add('mobile-chat-open');
  if(supportChannel){await sb.removeChannel(supportChannel);supportChannel=null}
  if(token!==supportOpenToken)return;
- $('supportMeta').innerHTML='<b>'+esc(selected.subject)+'</b><p style="margin:4px 0;color:#315cff;font-size:11px;font-weight:800">'+esc(selected.ticket_number||'Nomor tiket')+'</p><p class="muted" style="margin:5px 0">'+esc(selected.category)+' · '+supportDate(selected.created_at)+'</p>';
+ const requester=selected._requester||null;const requesterRole=requester?.account_type==='tutor'?'Guru':requester?.account_type==='student'?'Siswa':requester?.account_type==='admin'?'Admin':'Pengguna';
+ $('supportMeta').innerHTML='<b>'+esc(selected.subject)+'</b><p style="margin:4px 0;color:#315cff;font-size:11px;font-weight:800">'+esc(selected.ticket_number||'Nomor tiket')+'</p><p style="margin:5px 0;font-size:12px;font-weight:800;color:#34445f">'+esc(requesterRole)+' · '+esc(requester?.full_name||'Nama belum tersedia')+'</p><p class="muted" style="margin:5px 0">'+esc(selected.category)+' · '+supportDate(selected.created_at)+'</p>';
  $('supportToggle').textContent=selected.status==='closed'?'Buka kembali':'Tutup tiket';
  $('supportReply').disabled=selected.status==='closed';$('supportSend').disabled=selected.status==='closed';
  await markAdminSupportRead(id);
