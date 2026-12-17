@@ -183,7 +183,7 @@ async function startWhiteboard(bookingId){
  whiteboardChannel=sb.channel('temanles-whiteboard-'+bookingId).on('postgres_changes',{event:'INSERT',schema:'public',table:'whiteboard_strokes',filter:'booking_id=eq.'+bookingId},payload=>{
   if(!whiteboardRows.some(x=>x.id===payload.new.id)){whiteboardRows.push(payload.new);drawWhiteboard()}
   $('wbStatus').textContent='Tersinkron · '+whiteboardRows.length+' coretan';
- }).on('postgres_changes',{event:'DELETE',schema:'public',table:'whiteboard_strokes',filter:'booking_id=eq.'+bookingId},()=>refreshWhiteboard()).subscribe(status=>{
+ }).on('broadcast',{event:'clear'},()=>{whiteboardRows=[];drawWhiteboard();$('wbStatus').textContent='Papan dibersihkan oleh peserta lain'}).on('broadcast',{event:'undo'},payload=>{whiteboardRows=whiteboardRows.filter(x=>x.id!==payload.payload?.id);drawWhiteboard()}).subscribe(status=>{
   if(status==='SUBSCRIBED')$('wbStatus').textContent='Online · tersinkron';
   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')$('wbStatus').textContent='Koneksi terputus';
  });
@@ -211,7 +211,7 @@ $('wbClear').addEventListener('click',async()=>{
  if(!whiteboardBookingId||!confirm('Hapus semua coretan di papan tulis untuk kelas ini?'))return;
  const{error}=await sb.from('whiteboard_strokes').delete().eq('booking_id',whiteboardBookingId);
  if(error){toast('Gagal membersihkan papan: '+error.message);return}
- whiteboardRows=[];drawWhiteboard();$('wbStatus').textContent='Papan dibersihkan';
+ whiteboardRows=[];drawWhiteboard();if(whiteboardChannel)await whiteboardChannel.send({type:'broadcast',event:'clear',payload:{}});$('wbStatus').textContent='Papan dibersihkan';
 });
 $('wbUndo').addEventListener('click',async()=>{
  if(!whiteboardBookingId)return;
@@ -219,7 +219,7 @@ $('wbUndo').addEventListener('click',async()=>{
  if(!own){toast('Belum ada coretanmu untuk di-undo.');return}
  const{error}=await sb.from('whiteboard_strokes').delete().eq('id',own.id);
  if(error){toast('Undo gagal: '+error.message);return}
- whiteboardRows=whiteboardRows.filter(x=>x.id!==own.id);drawWhiteboard();
+ whiteboardRows=whiteboardRows.filter(x=>x.id!==own.id);drawWhiteboard();if(whiteboardChannel)await whiteboardChannel.send({type:'broadcast',event:'undo',payload:{id:own.id}});
 });
 
 let dailyCallFrame=null;
