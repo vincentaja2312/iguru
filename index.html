@@ -199,6 +199,13 @@ footer a{color:#e2e8ff}
 @media(max-width:560px){.hero-carousel-section{padding:42px 0 56px!important}.hero-slide{gap:19px}.hero-copy-wrap h1{font-size:clamp(35px,10vw,44px);letter-spacing:-1.8px;margin:18px 0 13px}.hero-copy-wrap .hero-copy{font-size:14px;line-height:1.7}.hero-visual{min-height:235px;margin:0 5px}.hero-photo{height:235px;border-radius:25px;border-width:4px}.hero-visual:after{border-radius:25px}.hero-visual-tag{padding:9px 11px;border-radius:14px;gap:7px}.hero-visual-tag>span:first-child{width:30px;height:30px;font-size:18px}.hero-visual-tag strong{font-size:10px}.hero-visual-tag small{font-size:9px}.tag-top{top:12px;left:-5px}.tag-bottom{bottom:12px;right:-5px}.hero-slider-controls{margin-top:15px}}
 @media(prefers-reduced-motion:reduce){.hero-slide.is-active{animation:none}.hero-arrow,.hero-dot{transition:none}}
 
+
+/* Floating customer service entry point */
+.home-cs-fab{position:fixed;right:22px;bottom:22px;z-index:9990;display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;background:linear-gradient(135deg,#315cff,#704bff);color:#fff;text-decoration:none;font:800 13px "DM Sans",sans-serif;box-shadow:0 10px 28px #315cff55;border:2px solid #fff;transition:transform .18s ease,box-shadow .18s ease}
+.home-cs-fab:hover{transform:translateY(-3px);box-shadow:0 14px 32px #315cff66}
+.home-cs-fab .cs-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff25;font-size:17px}
+@media(max-width:600px){.home-cs-fab{right:14px;bottom:14px;padding:11px 14px;font-size:12px}.home-cs-fab .cs-icon{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.home-cs-fab{transition:none}}
 </style>
 <!-- TemanLes admin route deployment refresh -->
 </head>
@@ -619,5 +626,6 @@ window.initTemanlesCarousel=function(){
 window.initTemanlesCarousel();
 </script>
 
+<a class="home-cs-fab" href="/customer-service.html" aria-label="Hubungi Customer Service TemanLes"><span class="cs-icon" aria-hidden="true">💬</span><span>Customer Service</span></a>
 </body>
 </html>
