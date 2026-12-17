@@ -30,12 +30,13 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f-]{36}$/i.test(bookingId)) return json({ error: "Booking tidak valid." }, 400);
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: booking, error: bookingError } = await admin.from("bookings")
-      .select("id,booking_number,student_user_id,tutor_user_id,subject_id,status,payment_required,payment_status,quoted_total")
+      .select("id,booking_number,student_user_id,tutor_user_id,subject_id,start_at,status,payment_required,payment_status,quoted_total")
       .eq("id", bookingId).maybeSingle();
     if (bookingError) throw bookingError;
     if (!booking) return json({ error: "Booking tidak ditemukan." }, 404);
     if (booking.student_user_id !== user.id) return json({ error: "Hanya siswa pemesan yang dapat membayar booking ini." }, 403);
     if (booking.status !== "accepted" || !booking.payment_required) return json({ error: "Pembayaran tersedia setelah guru menerima booking." }, 409);
+    if (new Date(booking.start_at).getTime() <= Date.now()) return json({ error: "Jadwal booking sudah dimulai atau lewat." }, 409);
     if (booking.payment_status === "paid") return json({ error: "Booking ini sudah dibayar." }, 409);
     const amount = Math.round(Number(booking.quoted_total || 0));
     if (!Number.isSafeInteger(amount) || amount < 1000) return json({ error: "Tarif booking belum valid. Hubungi Customer Service TemanLes." }, 422);
