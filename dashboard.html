@@ -222,7 +222,7 @@ $('wbUndo').addEventListener('click',async()=>{
  whiteboardRows=whiteboardRows.filter(x=>x.id!==own.id);drawWhiteboard();if(whiteboardChannel)await whiteboardChannel.send({type:'broadcast',event:'undo',payload:{id:own.id}});
 });
 
-let zoomClient=null,zoomStream=null,zoomSdkPromise=null,zoomVideoUsers=new Set(),zoomMicOn=false,zoomCameraOn=false;
+let zoomClient=null,zoomStream=null,zoomSdkPromise=null,zoomVideoUsers=new Set(),zoomMicOn=false,zoomAudioStarted=false,zoomCameraOn=false;
 async function loadZoomSdk(){
  if(window.WebVideoSDK?.default)return window.WebVideoSDK.default;
  if(!zoomSdkPromise){zoomSdkPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://source.zoom.us/videosdk/zoom-video-2.3.15.min.js';s.async=true;s.onload=()=>window.WebVideoSDK?.default?resolve(window.WebVideoSDK.default):reject(new Error('Zoom Video SDK tidak tersedia'));s.onerror=()=>reject(new Error('Gagal memuat Zoom Video SDK'));document.head.appendChild(s)})}
@@ -237,7 +237,7 @@ async function closeDailyClass(){
  await stopWhiteboard();
  $('dailyOverlay').classList.remove('open');$('dailyOverlay').setAttribute('aria-hidden','true');
  if(zoomClient){try{await zoomClient.leave()}catch(e){}try{await zoomClient.destroy()}catch(e){}zoomClient=null;zoomStream=null}
- zoomVideoUsers.clear();zoomMicOn=false;zoomCameraOn=false;$('dailyFrame').innerHTML='';
+ zoomVideoUsers.clear();zoomMicOn=false;zoomAudioStarted=false;zoomCameraOn=false;$('dailyFrame').innerHTML='';
 }
 $('dailyClose').addEventListener('click',closeDailyClass);
 $('dailyOverlay').addEventListener('click',e=>{if(e.target===$('dailyOverlay'))closeDailyClass()});
@@ -267,7 +267,7 @@ async function openDailyClass(bookingId,button){
   zoomStream=zoomClient.getMediaStream();
   $('zoomWaiting').textContent='Berhasil masuk. Menunggu peserta lain atau aktifkan kamera dan mikrofon.';
   $('zoomCameraBtn').addEventListener('click',async()=>{try{if(!zoomCameraOn){await zoomStream.startVideo();const el=await zoomStream.attachVideo(zoomClient.getCurrentUserInfo().userId,3);$('zoomVideoGrid').appendChild(el);zoomCameraOn=true;$('zoomCameraBtn').textContent='Matikan kamera'}else{await zoomStream.stopVideo();try{zoomStream.detachVideo(zoomClient.getCurrentUserInfo().userId)}catch(e){}zoomCameraOn=false;$('zoomCameraBtn').textContent='Aktifkan kamera'}}catch(e){toast('Kamera: '+(e?.message||'izin kamera belum diberikan.'))}});
-  $('zoomMicBtn').addEventListener('click',async()=>{try{if(!zoomMicOn){await zoomStream.startAudio();zoomMicOn=true;$('zoomMicBtn').textContent='Matikan mikrofon'}else{await zoomStream.muteAudio();zoomMicOn=false;$('zoomMicBtn').textContent='Aktifkan mikrofon'}}catch(e){toast('Mikrofon: '+(e?.message||'izin mikrofon belum diberikan.'))}});
+  $('zoomMicBtn').addEventListener('click',async()=>{try{if(!zoomAudioStarted){await zoomStream.startAudio();zoomAudioStarted=true;zoomMicOn=true;$('zoomMicBtn').textContent='Matikan mikrofon'}else if(zoomMicOn){await zoomStream.muteAudio();zoomMicOn=false;$('zoomMicBtn').textContent='Aktifkan mikrofon'}else{await zoomStream.unmuteAudio();zoomMicOn=true;$('zoomMicBtn').textContent='Matikan mikrofon'}}catch(e){toast('Mikrofon: '+(e?.message||'izin mikrofon belum diberikan.'))}});
   zoomClient.getAllUser().forEach(u=>{if(u.bVideoOn)renderZoomUser(u.userId)});
   await startWhiteboard(bookingId);
  }catch(e){
