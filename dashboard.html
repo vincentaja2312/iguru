@@ -222,18 +222,22 @@ $('wbUndo').addEventListener('click',async()=>{
  whiteboardRows=whiteboardRows.filter(x=>x.id!==own.id);drawWhiteboard();if(whiteboardChannel)await whiteboardChannel.send({type:'broadcast',event:'undo',payload:{id:own.id}});
 });
 
-let dailyCallFrame=null;
-let dailySdkPromise=null;
-async function loadDailySdk(){
- if(window.DailyIframe)return window.DailyIframe;
- if(!dailySdkPromise){dailySdkPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/@daily-co/daily-js';s.async=true;s.onload=()=>window.DailyIframe?resolve(window.DailyIframe):reject(new Error('SDK Daily tidak tersedia'));s.onerror=()=>reject(new Error('Gagal memuat SDK Daily'));document.head.appendChild(s)})}
- return dailySdkPromise;
+let zoomClient=null,zoomStream=null,zoomSdkPromise=null,zoomVideoUsers=new Set(),zoomMicOn=false,zoomCameraOn=false;
+async function loadZoomSdk(){
+ if(window.WebVideoSDK?.default)return window.WebVideoSDK.default;
+ if(!zoomSdkPromise){zoomSdkPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://source.zoom.us/videosdk/zoom-video-2.3.15.min.js';s.async=true;s.onload=()=>window.WebVideoSDK?.default?resolve(window.WebVideoSDK.default):reject(new Error('Zoom Video SDK tidak tersedia'));s.onerror=()=>reject(new Error('Gagal memuat Zoom Video SDK'));document.head.appendChild(s)})}
+ return zoomSdkPromise;
+}
+async function renderZoomUser(userId){
+ if(!zoomStream||zoomVideoUsers.has(String(userId)))return;
+ try{const el=await zoomStream.attachVideo(userId,3);$('dailyFrame').appendChild(el);zoomVideoUsers.add(String(userId))}
+ catch(e){console.warn('Zoom attachVideo failed',userId,e)}
 }
 async function closeDailyClass(){
  await stopWhiteboard();
  $('dailyOverlay').classList.remove('open');$('dailyOverlay').setAttribute('aria-hidden','true');
- if(dailyCallFrame){try{await dailyCallFrame.leave()}catch(e){}try{dailyCallFrame.destroy()}catch(e){}dailyCallFrame=null}
- $('dailyFrame').innerHTML='';
+ if(zoomClient){try{await zoomClient.leave()}catch(e){}try{await zoomClient.destroy()}catch(e){}zoomClient=null;zoomStream=null}
+ zoomVideoUsers.clear();zoomMicOn=false;zoomCameraOn=false;$('dailyFrame').innerHTML='';
 }
 $('dailyClose').addEventListener('click',closeDailyClass);
 $('dailyOverlay').addEventListener('click',e=>{if(e.target===$('dailyOverlay'))closeDailyClass()});
@@ -242,27 +246,36 @@ async function openDailyClass(bookingId,button){
  let stage='meminta akses kelas';
  try{
   if(button){button.disabled=true;button.textContent='Menyiapkan kelas...'}
-  const {data,error}=await sb.functions.invoke('create-daily-access',{body:{booking_id:bookingId}});
-  if(error)throw new Error(error.message||'Gagal meminta akses dari server.');
-  if(!data?.room_url||!data?.token)throw new Error(data?.error||'Server belum mengirim alamat ruang dan token Daily.');
-  stage='memuat Daily Video SDK';
-  const Daily=await loadDailySdk();
-  if(!Daily||typeof Daily.createFrame!=='function')throw new Error('Daily Video SDK tidak berhasil dimuat.');
+  const {data,error}=await sb.functions.invoke('create-zoom-video-token',{body:{booking_id:bookingId}});
+  if(error)throw new Error(data?.error||error.message||'Gagal meminta token Zoom dari server.');
+  if(!data?.session_name||!data?.token||!data?.sdk_key)throw new Error(data?.error||'Server belum mengirim token Zoom yang lengkap.');
+  stage='memuat Zoom Video SDK';
+  const ZoomVideo=await loadZoomSdk();
+  if(!ZoomVideo?.createClient)throw new Error('Zoom Video SDK tidak berhasil dimuat.');
   stage='menyiapkan tampilan kelas';
   await closeDailyClass();
   $('dailyOverlay').classList.add('open');$('dailyOverlay').setAttribute('aria-hidden','false');
-  dailyCallFrame=Daily.createFrame($('dailyFrame'),{iframeStyle:{width:'100%',height:'100%',border:'0'},showLeaveButton:true,showFullscreenButton:true,lang:'en'});
-  dailyCallFrame.on('left-meeting',()=>closeDailyClass());
-  dailyCallFrame.on('error',e=>{console.error('Daily call error',e);toast('Koneksi video bermasalah: '+(e?.errorMsg||e?.message||'silakan coba masuk kembali.'))});
+  $('dailyFrame').innerHTML='<div style="height:100%;min-height:300px;display:flex;flex-direction:column;background:#101827;color:#fff;font-family:Arial,sans-serif"><div id="zoomVideoGrid" style="flex:1;min-height:220px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;padding:14px;overflow:auto"><div id="zoomWaiting" style="color:#dbeafe;text-align:center;align-self:center">Menghubungkan ke kelas TemanLes...</div></div><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;background:#172554"><button id="zoomCameraBtn" type="button" style="border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer">Aktifkan kamera</button><button id="zoomMicBtn" type="button" style="border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer">Aktifkan mikrofon</button><span id="zoomStatus" style="align-self:center;color:#bfdbfe;font-size:12px">Terhubung ke ruang kelas</span></div></div>';
+  zoomClient=ZoomVideo.createClient();
+  zoomClient.on('user-added',users=>users.forEach(u=>renderZoomUser(u.userId)));
+  zoomClient.on('user-removed',users=>users.forEach(u=>{try{zoomStream?.detachVideo(u.userId)}catch(e){}zoomVideoUsers.delete(String(u.userId))}));
+  zoomClient.on('peer-video-state-change',p=>{if(p.action==='Start')renderZoomUser(p.userId);else if(p.action==='Stop'){try{zoomStream?.detachVideo(p.userId)}catch(e){}zoomVideoUsers.delete(String(p.userId))}});
+  stage='inisialisasi Zoom Video SDK';
+  await zoomClient.init('en-US','Global',{patchJsMedia:true});
   stage='bergabung ke ruang video';
-  await dailyCallFrame.join({url:data.room_url,token:data.token});
+  await zoomClient.join(data.session_name,data.token,data.user_name,'');
+  zoomStream=zoomClient.getMediaStream();
+  $('zoomWaiting').textContent='Berhasil masuk. Menunggu peserta lain atau aktifkan kamera dan mikrofon.';
+  $('zoomCameraBtn').addEventListener('click',async()=>{try{if(!zoomCameraOn){await zoomStream.startVideo();const el=await zoomStream.attachVideo(zoomClient.getCurrentUserInfo().userId,3);$('zoomVideoGrid').appendChild(el);zoomCameraOn=true;$('zoomCameraBtn').textContent='Matikan kamera'}else{await zoomStream.stopVideo();try{zoomStream.detachVideo(zoomClient.getCurrentUserInfo().userId)}catch(e){}zoomCameraOn=false;$('zoomCameraBtn').textContent='Aktifkan kamera'}}catch(e){toast('Kamera: '+(e?.message||'izin kamera belum diberikan.'))}});
+  $('zoomMicBtn').addEventListener('click',async()=>{try{if(!zoomMicOn){await zoomStream.startAudio();zoomMicOn=true;$('zoomMicBtn').textContent='Matikan mikrofon'}else{await zoomStream.muteAudio();zoomMicOn=false;$('zoomMicBtn').textContent='Aktifkan mikrofon'}}catch(e){toast('Mikrofon: '+(e?.message||'izin mikrofon belum diberikan.'))}});
+  zoomClient.getAllUser().forEach(u=>{if(u.bVideoOn)renderZoomUser(u.userId)});
   await startWhiteboard(bookingId);
  }catch(e){
-  console.error('openDailyClass failed at '+stage,e);
+  console.error('openZoomClass failed at '+stage,e);
   const detail=e?.message||e?.errorMsg||(typeof e==='string'?e:JSON.stringify(e));
   toast('Gagal '+stage+'. '+(detail&&detail!=='{}'?detail:'Periksa koneksi browser lalu coba lagi.'));
-  if(dailyCallFrame){try{dailyCallFrame.destroy()}catch(_){}dailyCallFrame=null}
-  $('dailyFrame').innerHTML='';
+  if(zoomClient){try{await zoomClient.leave()}catch(_){}try{await zoomClient.destroy()}catch(_){}zoomClient=null;zoomStream=null}
+  zoomVideoUsers.clear();$('dailyFrame').innerHTML='';
   $('dailyOverlay').classList.remove('open');$('dailyOverlay').setAttribute('aria-hidden','true');
  }finally{if(button){button.disabled=false;button.textContent=original||'Buka kelas virtual'}}
 }
