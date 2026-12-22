@@ -450,9 +450,25 @@ async function refreshCsUnread(){
  const badge=$('csFabBadge');if(!badge)return;
  badge.textContent=count>99?'99+':String(count);badge.style.display=count?'flex':'none';
 }
+let rescheduleRealtimeChannel=null;
+function setupRescheduleRealtime(){
+ if(rescheduleRealtimeChannel)sb.removeChannel(rescheduleRealtimeChannel);
+ rescheduleRealtimeChannel=sb.channel('temanles-reschedule-'+user.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'booking_reschedule_requests'},payload=>{
+   const row=payload.new||{};
+   if(payload.eventType==='INSERT'&&row.recipient_user_id===user.id){
+    toast('Ada permintaan perubahan jadwal baru. Buka menu Booking saya.');
+   }else if(payload.eventType==='UPDATE'&&(row.requester_user_id===user.id||row.recipient_user_id===user.id)&&row.status!=='pending'){
+    toast(row.status==='accepted'?'Perubahan jadwal telah disetujui.':row.status==='rejected'?'Permintaan perubahan jadwal ditolak.':'Permintaan perubahan jadwal kedaluwarsa.');
+   }
+   const bookingsView=document.getElementById('bookingsView');
+   if(bookingsView&&!bookingsView.classList.contains('hidden'))loadBookings();
+  })
+  .subscribe();
+}
 async function init(){
  const{data:{session},error}=await sb.auth.getSession();if(error||!session){location.href='/';return}user=session.user;
- const{data:p,error:pe}=await sb.from('profiles').select('id,full_name,account_type,phone').eq('id',user.id).single();if(pe||!p){toast('Profil akun belum tersedia. Silakan hubungi admin.');return}profile=p;setupIncomingChatAlerts();refreshCsUnread();sb.channel('dashboard-cs-unread-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},payload=>{if(payload.new?.sender_user_id!==user.id)refreshCsUnread()}).subscribe();
+ const{data:p,error:pe}=await sb.from('profiles').select('id,full_name,account_type,phone').eq('id',user.id).single();if(pe||!p){toast('Profil akun belum tersedia. Silakan hubungi admin.');return}profile=p;setupIncomingChatAlerts();setupRescheduleRealtime();refreshCsUnread();sb.channel('dashboard-cs-unread-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'support_messages'},payload=>{if(payload.new?.sender_user_id!==user.id)refreshCsUnread()}).subscribe();
  $('userLabel').textContent=p.full_name||user.email;$('welcomeTitle').textContent='Halo, '+(p.full_name||'TemanLes').split(' ')[0]+'!';
  const tutor=p.account_type==='tutor';$('roleText').textContent=tutor?'DASHBOARD PENGAJAR':p.account_type==='parent'?'DASHBOARD ORANG TUA':'DASHBOARD SISWA';$('welcomeDesc').textContent=tutor?'Kelola profil, jadwal, dan permintaan belajar dari siswa.':'Atur pencarian guru, booking, dan perjalanan belajarmu.';
  $('findNav').classList.toggle('hidden',tutor);$('creditsNav').classList.toggle('hidden',tutor);$('studentCreditCard').classList.toggle('hidden',tutor);$('profileNav').classList.toggle('hidden',!tutor);$('availabilityNav').classList.toggle('hidden',!tutor);$('earningsNav').classList.toggle('hidden',!tutor);$('promotionsNav').classList.toggle('hidden',!tutor);$('statOneLabel').textContent=tutor?'Permintaan booking':'Booking aktif';$('statTwoLabel').textContent='Total sesi';$('quickDesc').textContent=tutor?'Lengkapi profil pengajar dan atur jadwal yang tersedia.':'Temukan guru yang sesuai kebutuhan belajarmu atau lihat status booking.';$('quickAction').textContent=tutor?'Lengkapi profil pengajar':'Cari guru privat';
